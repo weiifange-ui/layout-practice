@@ -1,0 +1,76 @@
+* {
+    box-sizing: border-box;
+    /* 超出格子的部分都隱藏 */
+    overflow: hidden;
+}
+
+/* header */
+.header {
+    width: 1024px;
+    height: 65px;
+    background-color: lightblue;
+    /* border:1px solid black */
+    margin: auto;
+}
+
+/* container */
+.container {
+    width: 1024px;
+    /* 數字跟px不能有空格，- 前後必須有空格 */
+    height: calc(768px - 65px - 20px);
+    background-color: lightcoral;
+    /* border:1px solid black */
+    margin: auto;
+
+    display: flex;
+}
+
+/* left */
+.container>.container-left {
+    width: 215px;
+    background-color: lightcoral;
+}
+
+/* left-top */
+.container-left>.left-top {
+    /* width:215px */
+    height: calc(100% - 25px);
+    background-color: lightskyblue;
+}
+
+/* left-bottom */
+.container-left>.left-bottom {
+    /* width:215px */
+    height: 25px;
+    background-color: darkblue;
+}
+
+/* right */
+.container>.container-right {
+    /* 小心不是770px */
+    width: calc(100% - 215px);
+    background-color: darkcyan;
+}
+
+/* right-top */
+.container-right>.right-top {
+    /* width:215px */
+    height: 29px;
+    background-color: lightcyan;
+}
+
+/* right-bottom */
+.container-right>.right-bottom {
+    /* width:215px */
+    height: calc(100% - 29px);
+    background-color: darkcyan;
+}
+
+/* footer */
+.footer {
+    width: 1024px;
+    height: 20px;
+    background-color: lightgreen;
+    /* border:1px solid black */
+    margin: auto;
+}
