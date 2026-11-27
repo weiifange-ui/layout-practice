@@ -1,1488 +1,1296 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>版面練習：社團介紹網</title>
-  <style>
-    :root {
-      box-sizing: border-box;
-      --bg: #eef0fa;
-      --grid: rgba(90, 30, 180, 0.07);
-      --scan: rgba(20, 10, 40, 0.02);
-      --panel: #ffffff;
-      --panel-border: #d9d3ec;
-      --ink: #140f2b;
-      --ink-dim: #5c547c;
-      --accent: #5a50e6;
-      --accent-2: #2f6b78;
-      --ok: #0f9d45;
-      --ok-bg: rgba(15, 157, 69, 0.1);
-      --bad: #d92352;
-      --bad-bg: rgba(217, 35, 82, 0.1);
-      --code-bg: #f6f3fb;
-      --lock: #c7c2dc;
-      --panel-glass: rgba(255, 255, 255, 0.55);
-      --field-glass: rgba(255, 255, 255, 0.35);
-      --glass-shadow: 0 8px 28px rgba(60, 40, 120, 0.12);
-      --glow-a: none;
-      --glow-a2: none;
-      --glow-ok: none;
-      --glow-bad: none;
-      color-scheme: light dark;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #0a0618;
-        --grid: rgba(0, 255, 240, 0.05);
-        --scan: rgba(0, 255, 240, 0.02);
-        --panel: #130c26;
-        --panel-border: #2d1c4e;
-        --ink: #e8f4ff;
-        --ink-dim: #9186b8;
-        --accent: #756cff;
-        --accent-2: #4d8a99;
-        --ok: #39ff14;
-        --ok-bg: rgba(57, 255, 20, 0.12);
-        --bad: #ff3864;
-        --bad-bg: rgba(255, 56, 100, 0.14);
-        --code-bg: #080414;
-        --lock: #3a2f5c;
-        --panel-glass: rgba(255, 255, 255, 0.08);
-        --field-glass: rgba(255, 255, 255, 0.05);
-        --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-        --glow-a: 0 0 10px var(--accent);
-        --glow-a2: 0 0 10px var(--accent-2);
-        --glow-ok: 0 0 8px var(--ok);
-        --glow-bad: 0 0 8px var(--bad);
-      }
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #0a0618;
-      --grid: rgba(0, 255, 240, 0.05);
-      --scan: rgba(0, 255, 240, 0.02);
-      --panel: #130c26;
-      --panel-border: #2d1c4e;
-      --ink: #e8f4ff;
-      --ink-dim: #9186b8;
-      --accent: #756cff;
-      --accent-2: #4d8a99;
-      --ok: #39ff14;
-      --ok-bg: rgba(57, 255, 20, 0.12);
-      --bad: #ff3864;
-      --bad-bg: rgba(255, 56, 100, 0.14);
-      --code-bg: #080414;
-      --lock: #3a2f5c;
-      --panel-glass: rgba(255, 255, 255, 0.08);
-      --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-      --glow-a: 0 0 10px var(--accent);
-      --glow-a2: 0 0 10px var(--accent-2);
-      --glow-ok: 0 0 8px var(--ok);
-      --glow-bad: 0 0 8px var(--bad);
-      --field-glass: rgba(255, 255, 255, 0.05);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      height: 100%;
-    }
-
-    body {
-      margin: 0;
-      background:
-        repeating-linear-gradient(0deg, var(--scan) 0 1px, transparent 1px 3px),
-        repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 28px),
-        repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 28px),
-        radial-gradient(650px circle at 12% 18%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 70%),
-        radial-gradient(750px circle at 88% 15%, color-mix(in srgb, var(--accent-2) 35%, transparent), transparent 70%),
-        radial-gradient(800px circle at 50% 95%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
-        var(--bg);
-      background-attachment: fixed;
-      color: var(--ink);
-      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
-      line-height: 1.55;
-    }
-
-    .mono {
-      font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Consolas, monospace;
-    }
-
-    .page {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 20px 16px 48px;
-    }
-
-    .top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .top h1 {
-      font-size: 22px;
-      margin: 0;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      text-shadow: var(--glow-a2);
-    }
-
-    .top h1 span {
-      color: var(--accent);
-      text-shadow: var(--glow-a);
-    }
-
-    .top .sub {
-      color: var(--ink-dim);
-      font-size: 13px;
-    }
-
-    .progress-pill {
-      font-size: 12px;
-      color: var(--ink-dim);
-      border: 1px solid var(--panel-border);
-      background: var(--field-glass);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: 999px;
-      padding: 4px 12px;
-      white-space: nowrap;
-    }
-
-    .progress-pill b {
-      color: var(--accent-2);
-    }
-
-    /* step rail */
-    .rail {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 4px 2px 14px;
-      margin-bottom: 6px;
-    }
-
-    .tick {
-      flex: 0 0 auto;
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
-      border: 1.5px solid var(--panel-border);
-      background: var(--field-glass);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: var(--ink-dim);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      position: relative;
-    }
-
-    .tick[data-state="current"] {
-      border-color: var(--accent);
-      color: var(--accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), var(--glow-a);
-    }
-
-    .tick[data-state="done"] {
-      border-color: var(--ok);
-      color: var(--ok);
-      background: var(--ok-bg);
-      box-shadow: var(--glow-ok);
-    }
-
-    .tick[data-state="locked"] {
-      color: var(--lock);
-      cursor: not-allowed;
-      opacity: .6;
-    }
-
-    /* panel with blueprint corner ticks */
-    .panel {
-      position: relative;
-      isolation: isolate;
-      background: var(--panel-glass);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      border: none;
-      border-radius: 12px;
-      padding: 18px 20px;
-      margin-bottom: 16px;
-      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, .08);
-    }
-
-    @keyframes borderspin {
-      to {
-        transform: rotate(1turn);
-      }
-    }
-
-    .editor-box::before {
-      content: "";
-      position: absolute;
-      inset: 2px;
-      border-radius: inherit;
-      padding: 2px;
-      background: conic-gradient(from 0deg, transparent 0deg, var(--accent) 35deg, transparent 90deg, var(--accent-2) 135deg, transparent 190deg, var(--accent) 235deg, transparent 290deg, var(--accent-2) 335deg, transparent 360deg);
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      opacity: 0;
-      transition: opacity .25s ease;
-      animation: borderspin 3s linear infinite;
-      animation-play-state: paused;
-      pointer-events: none;
-    }
-
-    .editor-box:focus-within::before {
-      opacity: 1;
-      animation-play-state: running;
-    }
-
-    .step-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0 0 8px;
-    }
-
-    .step-title .num {
-      font-size: 12px;
-      color: var(--accent-2);
-      border: 1px solid var(--accent-2);
-      border-radius: 4px;
-      padding: 1px 7px;
-    }
-
-    .concept {
-      border-left: 3px solid var(--accent);
-      background: color-mix(in srgb, var(--accent) 8%, transparent);
-      padding: 8px 12px;
-      font-size: 13.5px;
-      color: var(--ink);
-      margin: 10px 0 12px;
-      border-radius: 2px;
-    }
-
-    .tasks {
-      margin: 0 0 6px;
-      padding-left: 20px;
-      font-size: 14px;
-    }
-
-    .tasks li {
-      margin-bottom: 4px;
-    }
-
-    details.hint {
-      margin-top: 8px;
-      font-size: 13.5px;
-    }
-
-    details.hint>summary {
-      cursor: pointer;
-      color: var(--accent-2);
-      font-weight: 600;
-      list-style: none;
-    }
-
-    details.hint>summary::-webkit-details-marker {
-      display: none;
-    }
-
-    details.hint>summary::before {
-      content: "💡 ";
-    }
-
-    details.hint[open]>summary::before {
-      content: "💡 ";
-    }
-
-    .hint-body {
-      margin-top: 6px;
-      color: var(--ink-dim);
-    }
-
-    .ref-code {
-      background: var(--field-glass);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid var(--panel-border);
-      border-radius: 4px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin-top: 6px;
-      color: var(--ink);
-      overflow-x: auto;
-    }
-
-    .quickPanel {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .qbtn {
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      border: 1.5px solid var(--panel-border);
-      background: var(--field-glass);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-
-    .qbtn[data-target="html"] {
-      border-color: var(--accent-2);
-      color: var(--accent-2);
-    }
-
-    .qbtn[data-target="css"] {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .qbtn:active {
-      opacity: .65;
-    }
-
-    /* workspace */
-    .workspace {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    @media (max-width: 860px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .editor-box,
-    .preview-box {
-      position: relative;
-      isolation: isolate;
-      background: var(--panel-glass);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      border: none;
-      border-radius: 10px;
-      padding: 6px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
-    }
-
-    .box-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--panel-border);
-      padding: 6px 10px;
-      font-size: 12px;
-      color: var(--ink-dim);
-      border-radius: 6px 6px 0 0;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 4px;
-    }
-
-    .tabs button {
-      border: none;
-      background: var(--field-glass);
-      color: var(--ink-dim);
-      font-size: 12.5px;
-      padding: 4px 10px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-family: inherit;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-    }
-
-    .tabs button[data-active="true"] {
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-    }
-
-    .symbar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 7px 8px;
-      border-bottom: 1px solid var(--panel-border);
-      background: var(--code-bg);
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .symbar button {
-      flex: 0 0 auto;
-      font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Consolas, monospace;
-      font-size: 16px;
-      min-width: 38px;
-      padding: 7px 6px;
-      border-radius: 5px;
-      border: 1px solid var(--panel-border);
-      background: var(--field-glass);
-      color: var(--ink);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      cursor: pointer;
-    }
-
-    .symbar button:active {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    textarea {
-      width: 100%;
-      height: 300px;
-      resize: vertical;
-      border: none;
-      outline: none;
-      background: var(--field-glass);
-      color: var(--ink);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
-      font-size: 13px;
-      padding: 12px;
-      line-height: 1.5;
-      border-radius: 0 0 6px 6px;
-    }
-
-    @media (max-width:480px) {
-      textarea {
-        font-size: 16px;
-      }
-    }
-
-    iframe.preview {
-      width: 100%;
-      height: 300px;
-      border: none;
-      background: #fff;
-      border-radius: 0 0 6px 6px;
-    }
-
-    .dims {
-      font-size: 11px;
-      color: var(--ink-dim);
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 14px 0;
-    }
-
-    button.btn {
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 600;
-      border-radius: 5px;
-      padding: 9px 16px;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      box-shadow: var(--glow-a);
-    }
-
-    .btn-teal {
-      background: transparent;
-      color: var(--accent-2);
-      border-color: var(--accent-2);
-      box-shadow: var(--glow-a2);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--ink-dim);
-      border-color: var(--panel-border);
-    }
-
-    .btn-next {
-      background: var(--ok);
-      color: #06220f;
-      border-color: var(--ok);
-      display: none;
-    }
-
-    button.btn:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
-
-    .checklist {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      font-size: 13.5px;
-    }
-
-    .checklist li {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-      padding: 7px 10px;
-      border-radius: 4px;
-      margin-bottom: 5px;
-    }
-
-    .checklist li.pass {
-      background: var(--ok-bg);
-      color: var(--ok);
-      box-shadow: var(--glow-ok);
-    }
-
-    .checklist li.fail {
-      background: var(--bad-bg);
-      color: var(--bad);
-      box-shadow: var(--glow-bad);
-    }
-
-    .checklist li .icon {
-      flex: 0 0 auto;
-    }
-
-    .result-summary {
-      font-weight: 700;
-      margin-bottom: 8px;
-      font-size: 14px;
-    }
-
-    .finish-banner {
-      display: none;
-      border: 1px dashed var(--ok);
-      border-radius: 6px;
-      padding: 16px;
-      text-align: center;
-      color: var(--ok);
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .bottom-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 30px;
-      padding-top: 14px;
-      border-top: 1px solid var(--panel-border);
-      font-size: 12px;
-      color: var(--ink-dim);
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* reset modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, .5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 20px;
-    }
-
-    .modal-backdrop.show {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--panel);
-      border: 1px solid var(--panel-border);
-      border-radius: 6px;
-      padding: 20px;
-      max-width: 360px;
-      width: 100%;
-    }
-
-    .modal p {
-      font-size: 14px;
-      margin: 0 0 16px;
-    }
-
-    .modal .row {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>版面練習：社團介紹網</title>
+<style>
+  :root{
+    box-sizing:border-box;
+    --bg:#eef0fa;
+    --grid:rgba(90,30,180,0.07);
+    --scan:rgba(20,10,40,0.02);
+    --panel:#ffffff;
+    --panel-border:#d9d3ec;
+    --ink:#140f2b;
+    --ink-dim:#5c547c;
+    --accent:#5a50e6;
+    --accent-2:#2f6b78;
+    --ok:#0f9d45;
+    --ok-bg:rgba(15,157,69,0.1);
+    --bad:#d92352;
+    --bad-bg:rgba(217,35,82,0.1);
+    --code-bg:#f6f3fb;
+    --lock:#c7c2dc;
+    --panel-glass:rgba(255,255,255,0.55);
+    --field-glass:rgba(255,255,255,0.35);
+    --glass-shadow:0 8px 28px rgba(60,40,120,0.12);
+    --glow-a:none;
+    --glow-a2:none;
+    --glow-ok:none;
+    --glow-bad:none;
+    color-scheme: light dark;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0a0618;
+      --grid:rgba(0,255,240,0.05);
+      --scan:rgba(0,255,240,0.02);
+      --panel:#130c26;
+      --panel-border:#2d1c4e;
+      --ink:#e8f4ff;
+      --ink-dim:#9186b8;
+      --accent:#756cff;
+      --accent-2:#4d8a99;
+      --ok:#39ff14;
+      --ok-bg:rgba(57,255,20,0.12);
+      --bad:#ff3864;
+      --bad-bg:rgba(255,56,100,0.14);
+      --code-bg:#080414;
+      --lock:#3a2f5c;
+      --panel-glass:rgba(255,255,255,0.08);
+      --field-glass:rgba(255,255,255,0.05);
+      --glass-shadow:0 8px 28px rgba(0,0,0,0.35);
+      --glow-a:0 0 10px var(--accent);
+      --glow-a2:0 0 10px var(--accent-2);
+      --glow-ok:0 0 8px var(--ok);
+      --glow-bad:0 0 8px var(--bad);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0a0618;
+    --grid:rgba(0,255,240,0.05);
+    --scan:rgba(0,255,240,0.02);
+    --panel:#130c26;
+    --panel-border:#2d1c4e;
+    --ink:#e8f4ff;
+    --ink-dim:#9186b8;
+    --accent:#756cff;
+    --accent-2:#4d8a99;
+    --ok:#39ff14;
+    --ok-bg:rgba(57,255,20,0.12);
+    --bad:#ff3864;
+    --bad-bg:rgba(255,56,100,0.14);
+    --code-bg:#080414;
+    --lock:#3a2f5c;
+    --panel-glass:rgba(255,255,255,0.08);
+    --glass-shadow:0 8px 28px rgba(0,0,0,0.35);
+    --glow-a:0 0 10px var(--accent);
+    --glow-a2:0 0 10px var(--accent-2);
+    --glow-ok:0 0 8px var(--ok);
+    --glow-bad:0 0 8px var(--bad);
+    --field-glass:rgba(255,255,255,0.05);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(0deg, var(--scan) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 28px),
+      radial-gradient(650px circle at 12% 18%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 70%),
+      radial-gradient(750px circle at 88% 15%, color-mix(in srgb, var(--accent-2) 35%, transparent), transparent 70%),
+      radial-gradient(800px circle at 50% 95%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,sans-serif;
+    line-height:1.55;
+  }
+  .mono{ font-family: ui-monospace, "Cascadia Code","Source Code Pro",Consolas,monospace; }
+
+  .page{
+    max-width:1180px;
+    margin:0 auto;
+    padding:20px 16px 48px;
+  }
+
+  .top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+  .top h1{
+    font-size:22px;
+    margin:0;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    text-shadow: var(--glow-a2);
+  }
+  .top h1 span{ color:var(--accent); text-shadow: var(--glow-a); }
+  .top .sub{ color:var(--ink-dim); font-size:13px; }
+  .progress-pill{
+    font-size:12px;
+    color:var(--ink-dim);
+    border:1px solid var(--panel-border);
+    background:var(--field-glass);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    border-radius:999px;
+    padding:4px 12px;
+    white-space:nowrap;
+  }
+  .progress-pill b{ color:var(--accent-2); }
+
+  /* step rail */
+  .rail{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:4px 2px 14px;
+    margin-bottom:6px;
+  }
+  .tick{
+    flex:0 0 auto;
+    width:40px; height:40px;
+    border-radius:8px;
+    border:1.5px solid var(--panel-border);
+    background:var(--field-glass);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    color:var(--ink-dim);
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:600;
+    cursor:pointer;
+    position:relative;
+  }
+  .tick[data-state="current"]{ border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), var(--glow-a); }
+  .tick[data-state="done"]{ border-color:var(--ok); color:var(--ok); background:var(--ok-bg); box-shadow:var(--glow-ok); }
+  .tick[data-state="locked"]{ color:var(--lock); cursor:not-allowed; opacity:.6; }
+
+  /* panel with blueprint corner ticks */
+  .panel{
+    position:relative;
+    isolation:isolate;
+    background:var(--panel-glass);
+    backdrop-filter:blur(22px) saturate(160%);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);
+    border:none;
+    border-radius:12px;
+    padding:18px 20px;
+    margin-bottom:16px;
+    box-shadow:var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  @keyframes borderspin{ to{ transform:rotate(1turn); } }
+  .editor-box::before{
+    content:"";
+    position:absolute;
+    inset:2px;
+    border-radius:inherit;
+    padding:2px;
+    background:conic-gradient(from 0deg, transparent 0deg, var(--accent) 35deg, transparent 90deg, var(--accent-2) 135deg, transparent 190deg, var(--accent) 235deg, transparent 290deg, var(--accent-2) 335deg, transparent 360deg);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+    opacity:0;
+    transition:opacity .25s ease;
+    animation:borderspin 3s linear infinite;
+    animation-play-state:paused;
+    pointer-events:none;
+  }
+  .editor-box:focus-within::before{
+    opacity:1;
+    animation-play-state:running;
+  }
+
+  .step-title{
+    display:flex; align-items:center; gap:10px;
+    font-size:18px; font-weight:700; margin:0 0 8px;
+  }
+  .step-title .num{
+    font-size:12px; color:var(--accent-2);
+    border:1px solid var(--accent-2);
+    border-radius:4px; padding:1px 7px;
+  }
+  .concept{
+    border-left:3px solid var(--accent);
+    background:color-mix(in srgb, var(--accent) 8%, transparent);
+    padding:8px 12px;
+    font-size:13.5px;
+    color:var(--ink);
+    margin:10px 0 12px;
+    border-radius:2px;
+  }
+  .terms-box{
+    border-left:3px solid var(--accent-2);
+    background:color-mix(in srgb, var(--accent-2) 8%, transparent);
+    padding:8px 12px;
+    font-size:13px;
+    margin:0 0 12px;
+    border-radius:2px;
+    display:none;
+  }
+  .terms-box.show{ display:block; }
+  .terms-box .terms-title{ font-weight:700; margin-bottom:5px; color:var(--accent-2); }
+  .terms-box .term-row{ margin-bottom:5px; color:var(--ink-dim); }
+  .terms-box .term-row b{ font-family: ui-monospace, "Cascadia Code",monospace; color:var(--accent-2); }
+  .tasks{ margin:0 0 6px; padding-left:20px; font-size:14px; }
+  .tasks li{ margin-bottom:4px; }
+
+  details.hint{ margin-top:8px; font-size:13.5px; }
+  details.hint > summary{
+    cursor:pointer; color:var(--accent-2); font-weight:600; list-style:none;
+  }
+  details.hint > summary::-webkit-details-marker{ display:none; }
+  details.hint > summary::before{ content:"💡 "; }
+  details.hint[open] > summary::before{ content:"💡 "; }
+  .hint-body{ margin-top:6px; color:var(--ink-dim); }
+  .ref-code{
+    background:var(--field-glass);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    border:1px solid var(--panel-border);
+    border-radius:4px;
+    padding:10px 12px;
+    font-size:12.5px;
+    white-space:pre-wrap;
+    word-break:break-word;
+    margin-top:6px;
+    color:var(--ink);
+    overflow-x:auto;
+  }
+  .quickPanel{ display:flex; flex-wrap:wrap; gap:8px; }
+  .qbtn{
+    font-family:inherit; font-size:13px; font-weight:600;
+    padding:8px 12px; border-radius:6px; cursor:pointer;
+    border:1.5px solid var(--panel-border);
+    background:var(--field-glass);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+  }
+  .qbtn[data-target="html"]{ border-color:var(--accent-2); color:var(--accent-2); }
+  .qbtn[data-target="css"]{ border-color:var(--accent); color:var(--accent); }
+  .qbtn:active{ opacity:.65; }
+
+  /* workspace */
+  .workspace{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:14px;
+  }
+  @media (max-width: 860px){
+    .workspace{ grid-template-columns: 1fr; }
+  }
+  .editor-box, .preview-box{
+    position:relative;
+    isolation:isolate;
+    background:var(--panel-glass);
+    backdrop-filter:blur(22px) saturate(160%);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);
+    border:none;
+    border-radius:10px;
+    padding:6px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .box-head{
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid var(--panel-border);
+    padding:6px 10px;
+    font-size:12px;
+    color:var(--ink-dim);
+    border-radius:6px 6px 0 0;
+  }
+  .tabs{ display:flex; gap:4px; }
+  .tabs button{
+    border:none; background:var(--field-glass); color:var(--ink-dim);
+    font-size:12.5px; padding:4px 10px; border-radius:4px; cursor:pointer;
+    font-family:inherit;
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+  }
+  .tabs button[data-active="true"]{ background:var(--accent); color:#fff; font-weight:700; }
+  .symbar{
+    display:flex; gap:6px; overflow-x:auto;
+    padding:7px 8px; border-bottom:1px solid var(--panel-border);
+    background:var(--code-bg);
+    -webkit-overflow-scrolling:touch;
+  }
+  .symbar button{
+    flex:0 0 auto;
+    font-family: ui-monospace, "Cascadia Code","Source Code Pro",Consolas,monospace;
+    font-size:16px;
+    min-width:38px;
+    padding:7px 6px;
+    border-radius:5px;
+    border:1px solid var(--panel-border);
+    background:var(--field-glass); color:var(--ink);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    cursor:pointer;
+  }
+  .symbar button:active{ background:var(--accent); color:#fff; }
+  textarea{
+    width:100%; height:300px; resize:vertical;
+    border:none; outline:none;
+    background:var(--field-glass); color:var(--ink);
+    backdrop-filter:blur(18px) saturate(150%);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);
+    font-size:13px; padding:12px; line-height:1.5;
+    border-radius:0 0 6px 6px;
+  }
+  @media (max-width:480px){
+    textarea{ font-size:16px; }
+  }
+  iframe.preview{
+    width:100%; height:300px; border:none; background:#fff;
+    border-radius:0 0 6px 6px;
+  }
+  .dims{ font-size:11px; color:var(--ink-dim); }
+
+  .actions{
+    display:flex; flex-wrap:wrap; gap:10px; margin:14px 0;
+  }
+  button.btn{
+    font-family:inherit; font-size:13.5px; font-weight:600;
+    border-radius:5px; padding:9px 16px; cursor:pointer;
+    border:1px solid transparent;
+  }
+  .btn-accent{ background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:var(--glow-a); }
+  .btn-teal{ background:transparent; color:var(--accent-2); border-color:var(--accent-2); box-shadow:var(--glow-a2); }
+  .btn-ghost{ background:transparent; color:var(--ink-dim); border-color:var(--panel-border); }
+  .btn-next{ background:var(--ok); color:#06220f; border-color:var(--ok); display:none; }
+  button.btn:disabled{ opacity:.5; cursor:not-allowed; }
+
+  .checklist{ list-style:none; margin:0; padding:0; font-size:13.5px; }
+  .checklist li{
+    display:flex; gap:8px; align-items:flex-start;
+    padding:7px 10px; border-radius:4px; margin-bottom:5px;
+  }
+  .checklist li.pass{ background:var(--ok-bg); color:var(--ok); box-shadow:var(--glow-ok); }
+  .checklist li.fail{ background:var(--bad-bg); color:var(--bad); box-shadow:var(--glow-bad); }
+  .checklist li .icon{ flex:0 0 auto; }
+  .result-summary{ font-weight:700; margin-bottom:8px; font-size:14px; }
+
+  .finish-banner{
+    display:none;
+    border:1px dashed var(--ok);
+    border-radius:6px;
+    padding:16px;
+    text-align:center;
+    color:var(--ok);
+    font-size:15px;
+    font-weight:700;
+  }
+
+  .bottom-bar{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:30px; padding-top:14px; border-top:1px solid var(--panel-border);
+    font-size:12px; color:var(--ink-dim); flex-wrap:wrap; gap:8px;
+  }
+
+  /* reset modal */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,.5);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .modal-backdrop.show{ display:flex; }
+  .modal{
+    background:var(--panel); border:1px solid var(--panel-border);
+    border-radius:6px; padding:20px; max-width:360px; width:100%;
+  }
+  .modal p{ font-size:14px; margin:0 0 16px; }
+  .modal .row{ display:flex; gap:10px; justify-content:flex-end; }
+</style>
 </head>
-
 <body>
-  <div class="page">
+<div class="page">
 
-    <div class="top">
-      <div>
-        <h1>📐 版面闖關練習<span>　社團介紹網</span></h1>
-        <div class="sub">依照老師教學的順序，一步步組出完整頁面 — 每一關都用瀏覽器實際運算結果檢查，不是對答案</div>
-      </div>
-      <div class="progress-pill">完成度 <b id="progressText">0 / 11</b></div>
+  <div class="top">
+    <div>
+      <h1>📐 版面闖關練習<span>　社團介紹網</span></h1>
+      <div class="sub">依照老師教學的順序，一步步組出完整頁面 — 每一關都用瀏覽器實際運算結果檢查，不是對答案</div>
     </div>
+    <div class="progress-pill">完成度 <b id="progressText">0 / 11</b></div>
+  </div>
 
-    <div class="rail" id="rail"></div>
+  <div class="rail" id="rail"></div>
 
-    <div class="panel" id="instructionPanel">
-      <div class="step-title"><span class="num" id="stepNum">1</span><span id="stepTitle"></span></div>
-      <div class="concept" id="stepConcept"></div>
-      <ul class="tasks" id="stepTasks"></ul>
-      <details class="hint">
-        <summary>需要提示嗎？</summary>
-        <div class="hint-body" id="stepHint"></div>
-      </details>
-      <details class="hint">
-        <summary>查看參考做法（卡住再看）</summary>
-        <div class="ref-code mono" id="stepRef"></div>
-      </details>
-    </div>
+  <div class="panel" id="instructionPanel">
+    <div class="step-title"><span class="num" id="stepNum">1</span><span id="stepTitle"></span></div>
+    <div class="concept" id="stepConcept"></div>
+    <div class="terms-box" id="termsBox"></div>
+    <ul class="tasks" id="stepTasks"></ul>
+    <details class="hint">
+      <summary>需要提示嗎？</summary>
+      <div class="hint-body" id="stepHint"></div>
+    </details>
+    <details class="hint">
+      <summary>查看參考做法（卡住再看）</summary>
+      <div class="ref-code mono" id="stepRef"></div>
+    </details>
+  </div>
 
-    <div class="panel" id="quickPanelWrap">
-      <div class="step-title" style="font-size:14px;margin-bottom:8px;">⚡ 快速按鈕（點一下直接插入，不用打字）</div>
-      <div class="quickPanel" id="quickPanel"></div>
-    </div>
+  <div class="panel" id="quickPanelWrap">
+    <div class="step-title" style="font-size:14px;margin-bottom:8px;">⚡ 快速按鈕（點一下直接插入，不用打字）</div>
+    <div class="quickPanel" id="quickPanel"></div>
+  </div>
 
-    <div class="workspace">
-      <div class="editor-box">
-        <div class="box-head">
-          <div class="tabs">
-            <button id="tabHtml" data-active="true">index.html</button>
-            <button id="tabCss">style.css</button>
-          </div>
-          <span class="dims">手機點符號快速輸入 ↓</span>
+  <div class="workspace">
+    <div class="editor-box">
+      <div class="box-head">
+        <div class="tabs">
+          <button id="tabHtml" data-active="true">index.html</button>
+          <button id="tabCss">style.css</button>
         </div>
-        <div class="symbar" id="symbar"></div>
-        <textarea id="editorHtml" class="mono" spellcheck="false"></textarea>
-        <textarea id="editorCss" class="mono" spellcheck="false" style="display:none"></textarea>
+        <span class="dims">手機點符號快速輸入 ↓</span>
       </div>
-      <div class="preview-box">
-        <div class="box-head">
-          <span>預覽畫面</span>
-          <span class="dims">1024 × 768</span>
-        </div>
-        <iframe class="preview" id="previewFrame" title="即時預覽"></iframe>
+      <div class="symbar" id="symbar"></div>
+      <textarea id="editorHtml" class="mono" spellcheck="false"></textarea>
+      <textarea id="editorCss" class="mono" spellcheck="false" style="display:none"></textarea>
+    </div>
+    <div class="preview-box">
+      <div class="box-head">
+        <span>預覽畫面</span>
+        <span class="dims">1024 × 768</span>
       </div>
-    </div>
-
-    <div class="actions">
-      <button class="btn btn-teal" id="btnPreview">更新預覽</button>
-      <button class="btn btn-accent" id="btnCheck">檢查我的作品</button>
-      <button class="btn btn-ok btn-next" id="btnNext"
-        style="background:var(--ok);color:#06220f;border-color:var(--ok);">下一關 →</button>
-    </div>
-
-    <div class="panel" id="resultPanel" style="display:none">
-      <div class="result-summary" id="resultSummary"></div>
-      <ul class="checklist" id="checklist"></ul>
-    </div>
-
-    <div class="finish-banner" id="finishBanner">
-      🎉 恭喜！11 關全部通過，你已經完整組出社團介紹網的版面架構了。
-    </div>
-
-    <div class="bottom-bar">
-      <span>進度會自動存在這台瀏覽器裡，重新整理也不會消失</span>
-      <button class="btn btn-ghost" id="btnReset">重新開始整個練習</button>
+      <iframe class="preview" id="previewFrame" title="即時預覽"></iframe>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="resetModal">
-    <div class="modal">
-      <p>確定要清空目前寫的所有 HTML / CSS 和闖關進度嗎？這個動作沒辦法復原。</p>
-      <div class="row">
-        <button class="btn btn-ghost" id="resetCancel">取消</button>
-        <button class="btn" style="background:var(--bad);color:#fff;border-color:var(--bad)"
-          id="resetConfirm">清空重來</button>
-      </div>
-    </div>
+  <div class="actions">
+    <button class="btn btn-teal" id="btnPreview">更新預覽</button>
+    <button class="btn btn-accent" id="btnCheck">檢查我的作品</button>
+    <button class="btn btn-ok btn-next" id="btnNext" style="background:var(--ok);color:#06220f;border-color:var(--ok);">下一關 →</button>
   </div>
 
-  <script>
-    (function () {
-      "use strict";
+  <div class="panel" id="resultPanel" style="display:none">
+    <div class="result-summary" id="resultSummary"></div>
+    <ul class="checklist" id="checklist"></ul>
+  </div>
 
-      var LS_HTML = "wda_layout_html";
-      var LS_CSS = "wda_layout_css";
-      var LS_PROGRESS = "wda_layout_progress";
+  <div class="finish-banner" id="finishBanner">
+    🎉 恭喜！11 關全部通過，你已經完整組出社團介紹網的版面架構了。
+  </div>
 
-      var STARTER_HTML =
-        '<!DOCTYPE html>\n' +
-        '<html lang="zh-Hant">\n' +
-        '<head>\n' +
-        '    <meta charset="UTF-8">\n' +
-        '    <title>國立科技高中-校園社團介紹網</title>\n' +
-        '    <link rel="stylesheet" href="style.css">\n' +
-        '</head>\n' +
-        '<body>\n\n' +
-        '</body>\n' +
-        '</html>\n';
+  <div class="bottom-bar">
+    <span>進度會自動存在這台瀏覽器裡，重新整理也不會消失</span>
+    <button class="btn btn-ghost" id="btnReset">重新開始整個練習</button>
+  </div>
+</div>
 
-      var STARTER_CSS =
-        '/* 在這裡依照每一關的任務，慢慢加上 CSS 規則 */\n' +
-        '* {\n' +
-        '    box-sizing: border-box;\n' +
-        '    overflow: hidden;\n' +
-        '}\n';
+<div class="modal-backdrop" id="resetModal">
+  <div class="modal">
+    <p>確定要清空目前寫的所有 HTML / CSS 和闖關進度嗎？這個動作沒辦法復原。</p>
+    <div class="row">
+      <button class="btn btn-ghost" id="resetCancel">取消</button>
+      <button class="btn" style="background:var(--bad);color:#fff;border-color:var(--bad)" id="resetConfirm">清空重來</button>
+    </div>
+  </div>
+</div>
 
-      function approx(a, b, t) { if (t === undefined) t = 2; return typeof a === "number" && !isNaN(a) && Math.abs(a - b) <= t; }
-      function num(cs, prop) { return parseFloat(cs[prop]); }
-      function centered(win, el) {
-        if (!el) return false;
+<script>
+(function(){
+  "use strict";
+
+  var LS_HTML = "wda_layout_html";
+  var LS_CSS = "wda_layout_css";
+  var LS_PROGRESS = "wda_layout_progress";
+
+  var STARTER_HTML =
+'<!DOCTYPE html>\n' +
+'<html lang="zh-Hant">\n' +
+'<head>\n' +
+'    <meta charset="UTF-8">\n' +
+'    <title>國立科技高中-校園社團介紹網</title>\n' +
+'    <link rel="stylesheet" href="style.css">\n' +
+'</head>\n' +
+'<body>\n\n' +
+'</body>\n' +
+'</html>\n';
+
+  var STARTER_CSS =
+'/* 在這裡依照每一關的任務，慢慢加上 CSS 規則 */\n' +
+'* {\n' +
+'    box-sizing: border-box;\n' +
+'    overflow: hidden;\n' +
+'}\n';
+
+  function approx(a,b,t){ if(t===undefined) t=2; return typeof a==="number" && !isNaN(a) && Math.abs(a-b)<=t; }
+  function num(cs, prop){ return parseFloat(cs[prop]); }
+  function centered(win, el){
+    if(!el) return false;
+    var cs = win.getComputedStyle(el);
+    return Math.abs(parseFloat(cs.marginLeft) - parseFloat(cs.marginRight)) <= 1;
+  }
+
+  // ---------- step definitions ----------
+  var coreSteps = [
+  {
+    title: "建立頁面骨架",
+    concept: "header、footer 和 container 是平行的三塊；container 裡面才放 container-left 和 container-right —— 有包在同一個父層，之後才能用 flex 讓它們並排。",
+    tasks: [
+      "在 &lt;body&gt; 裡依序寫出：header、container、footer 三個區塊",
+      "container 裡面放 container-left 和 container-right 兩個區塊",
+      "class 名稱請用：header / container / container-left / container-right / footer"
+    ],
+    hint: "記得 container-left 和 container-right 不是直接寫在 body 底下，而是要先有一個 class=\"container\" 的 div 包住它們兩個。",
+    ref:
+'<div class="header">header</div>\n' +
+'<div class="container">\n' +
+'    <div class="container-left">container-left</div>\n' +
+'    <div class="container-right">container-right</div>\n' +
+'</div>\n' +
+'<div class="footer">footer</div>',
+    check: function(doc){
+      var body = doc.body;
+      var header = doc.querySelector('body > .header');
+      var container = doc.querySelector('body > .container');
+      var footer = doc.querySelector('body > .footer');
+      var left = container ? container.querySelector(':scope > .container-left') : null;
+      var right = container ? container.querySelector(':scope > .container-right') : null;
+      var orderOk = false;
+      if(header && container && footer){
+        var kids = Array.from(body.children);
+        orderOk = kids.indexOf(header) < kids.indexOf(container) && kids.indexOf(container) < kids.indexOf(footer);
+      }
+      return [
+        {label:'body 下有一個 .header 區塊', pass: !!header},
+        {label:'body 下有一個 .container 區塊', pass: !!container},
+        {label:'.container 裡面直接包著 .container-left', pass: !!left},
+        {label:'.container 裡面直接包著 .container-right', pass: !!right},
+        {label:'body 下有一個 .footer 區塊', pass: !!footer},
+        {label:'排列順序正確：header → container → footer', pass: orderOk}
+      ];
+    }
+  },
+  {
+    title: "版面尺寸計算",
+    concept: "整個版面高度是 768px。扣掉 header 的 65px 和 footer 的 20px，剩下的才是 container 的高度，所以要用 calc(768px - 65px - 20px) 算出來，而不是直接寫死數字。",
+    tasks: [
+      "header：width 1024px、height 65px、margin:auto",
+      "container：width 1024px、height: calc(768px - 65px - 20px)、margin:auto、display:flex",
+      "footer：width 1024px、height 20px、margin:auto"
+    ],
+    hint: "calc() 裡面，數字跟 px 中間不能有空格，但是 - 號前後一定要留空格，例如 calc(768px - 65px - 20px)。",
+    ref:
+'.header { width:1024px; height:65px; margin:auto; }\n' +
+'.container {\n' +
+'    width:1024px;\n' +
+'    height: calc(768px - 65px - 20px);\n' +
+'    margin:auto;\n' +
+'    display:flex;\n' +
+'}\n' +
+'.footer { width:1024px; height:20px; margin:auto; }',
+    check: function(doc, win){
+      var header = doc.querySelector('.header');
+      var container = doc.querySelector('.container');
+      var footer = doc.querySelector('.footer');
+      var okBoxSizing = header ? win.getComputedStyle(header).boxSizing==='border-box' : false;
+      var okHeaderSize = header ? approx(num(win.getComputedStyle(header),'width'),1024) && approx(num(win.getComputedStyle(header),'height'),65) : false;
+      var okContainerSize = container ? approx(num(win.getComputedStyle(container),'width'),1024) && approx(num(win.getComputedStyle(container),'height'),683) : false;
+      var okFlex = container ? win.getComputedStyle(container).display==='flex' : false;
+      var okFooterSize = footer ? approx(num(win.getComputedStyle(footer),'width'),1024) && approx(num(win.getComputedStyle(footer),'height'),20) : false;
+      var okCentered = centered(win,header) && centered(win,container) && centered(win,footer);
+      return [
+        {label:'套用了 * { box-sizing: border-box }', pass: okBoxSizing},
+        {label:'header 寬 1024px、高 65px', pass: okHeaderSize},
+        {label:'container 寬 1024px、高 683px（768−65−20）', pass: okContainerSize},
+        {label:'container 設定 display:flex', pass: okFlex},
+        {label:'footer 寬 1024px、高 20px', pass: okFooterSize},
+        {label:'header、container、footer 都用 margin:auto 水平置中', pass: okCentered}
+      ];
+    }
+  },
+  {
+    title: "左右欄寬度切割",
+    concept: "container-left 固定 215px；container-right 要用「總寬度減去左欄」算出來：calc(100% - 215px)，100% 是指 container 的寬度 1024px，算出來是 809px，小心不要直接寫死錯誤的數字。",
+    tasks: [
+      ".container > .container-left：width 215px",
+      ".container > .container-right：width: calc(100% - 215px)"
+    ],
+    hint: "100% 指的是『父層 container 的寬度』，也就是 1024px，所以 1024 − 215 = 809px，這才是 container-right 真正的寬度。",
+    ref:
+'.container > .container-left { width:215px; }\n' +
+'.container > .container-right { width: calc(100% - 215px); }',
+    check: function(doc, win){
+      var left = doc.querySelector('.container-left');
+      var right = doc.querySelector('.container-right');
+      var container = doc.querySelector('.container');
+      var okLeft = left ? approx(num(win.getComputedStyle(left),'width'),215) : false;
+      var okRight = right ? approx(num(win.getComputedStyle(right),'width'),809) : false;
+      var okFlexRow = container && left && right ? win.getComputedStyle(container).display==='flex' && left.parentElement===container && right.parentElement===container : false;
+      return [
+        {label:'container-left 寬度為 215px', pass: okLeft},
+        {label:'container-right 寬度為 809px（calc(100% - 215px)）', pass: okRight},
+        {label:'兩欄都還在 .container 裡面、用 flex 並排', pass: okFlexRow}
+      ];
+    }
+  },
+  {
+    title: "上下再分割",
+    concept: "左欄和右欄各自都要再拆成「上半／下半」兩塊。常見錯誤是把 container-left 重複寫兩次、各包一塊 —— 正確做法是「一個 container-left，裡面包兩層」。",
+    tasks: [
+      ".container-left 裡面依序放：left-top、left-bottom（只能有一個 container-left）",
+      ".container-right 裡面依序放：right-top、right-bottom（只能有一個 container-right）"
+    ],
+    hint: "檢查一下你的 HTML 裡，class=\"container-left\" 這幾個字總共出現了幾次？應該只出現一次，裡面再包兩層 div。",
+    ref:
+'<div class="container-left">\n' +
+'    <div class="left-top"></div>\n' +
+'    <div class="left-bottom"></div>\n' +
+'</div>\n' +
+'<div class="container-right">\n' +
+'    <div class="right-top"></div>\n' +
+'    <div class="right-bottom"></div>\n' +
+'</div>',
+    check: function(doc){
+      var leftWrap = doc.querySelectorAll('.container-left');
+      var rightWrap = doc.querySelectorAll('.container-right');
+      var leftOk = leftWrap.length===1 && leftWrap[0].children.length===2 &&
+        leftWrap[0].children[0].classList.contains('left-top') &&
+        leftWrap[0].children[1].classList.contains('left-bottom');
+      var rightOk = rightWrap.length===1 && rightWrap[0].children.length===2 &&
+        rightWrap[0].children[0].classList.contains('right-top') &&
+        rightWrap[0].children[1].classList.contains('right-bottom');
+      return [
+        {label:'只有一個 .container-left（不是重複的兩個）', pass: leftWrap.length===1},
+        {label:'.container-left 依序包著 left-top、left-bottom', pass: leftOk},
+        {label:'只有一個 .container-right（不是重複的兩個）', pass: rightWrap.length===1},
+        {label:'.container-right 依序包著 right-top、right-bottom', pass: rightOk}
+      ];
+    }
+  },
+  {
+    title: "子區塊高度計算",
+    concept: "left-bottom 的高度圖上有標明確數字（25px），可以直接寫死；但 left-top 沒有標數字，只能用『總高度 − 已知高度』反推，所以要用 calc(100% - 25px)。右邊同理。",
+    tasks: [
+      "left-bottom：height 25px　／　left-top：height: calc(100% - 25px)",
+      "right-top：height 29px　／　right-bottom：height: calc(100% - 29px)"
+    ],
+    hint: "這裡的 100% 是指 container-left（或 container-right）的高度，也就是 683px，所以 left-top = 683 − 25 = 658px，right-bottom = 683 − 29 = 654px。",
+    ref:
+'.container-left > .left-bottom { height:25px; }\n' +
+'.container-left > .left-top { height: calc(100% - 25px); }\n' +
+'.container-right > .right-top { height:29px; }\n' +
+'.container-right > .right-bottom { height: calc(100% - 29px); }',
+    check: function(doc, win){
+      var lt = doc.querySelector('.left-top'), lb = doc.querySelector('.left-bottom');
+      var rt = doc.querySelector('.right-top'), rb = doc.querySelector('.right-bottom');
+      function h(el){ return el ? num(win.getComputedStyle(el),'height') : NaN; }
+      return [
+        {label:'left-bottom 高度為 25px', pass: approx(h(lb),25)},
+        {label:'left-top 高度為 658px（683−25）', pass: approx(h(lt),658)},
+        {label:'right-top 高度為 29px', pass: approx(h(rt),29)},
+        {label:'right-bottom 高度為 654px（683−29）', pass: approx(h(rb),654)}
+      ];
+    }
+  },
+  {
+    title: "社團選單樣式",
+    concept: "menu-container 用 display:flex 搭配 flex-direction:column，讓選項直向排列、並置中；每個 .menu 是一張固定大小的卡片，再加上 :hover 讓滑鼠移上去時有變化。",
+    tasks: [
+      "在 left-top 裡加上 menu-title（標題文字，置中、底線）",
+      "再加上 menu-container，裡面放 5 個 .menu（吉他社、熱舞社...）",
+      ".menu-container：display:flex、flex-direction:column、justify-content 和 align-items 都設 center",
+      ".menu：width 200px、height 35px、文字置中、有圓角（border-radius）",
+      "幫 .menu 加上 :hover 效果（滑鼠移入時改變外觀）"
+    ],
+    hint: "記得圖片資源在這個練習環境裡沒有準備，用 background-color 的變化示範 :hover 效果即可，重點是理解寫法，不是圖片本身。",
+    ref:
+'.menu-title { text-align:center; border-bottom:1px solid black; }\n' +
+'.menu-container {\n' +
+'    display:flex;\n' +
+'    flex-direction:column;\n' +
+'    justify-content:center;\n' +
+'    align-items:center;\n' +
+'}\n' +
+'.menu {\n' +
+'    width:200px; height:35px;\n' +
+'    text-align:center;\n' +
+'    border-radius:10px;\n' +
+'    background-color:lightblue;\n' +
+'}\n' +
+'.menu:hover { background-color:skyblue; }',
+    check: function(doc, win, rawCss){
+      var title = doc.querySelector('.menu-title');
+      var mc = doc.querySelector('.menu-container');
+      var menus = doc.querySelectorAll('.menu');
+      var okTitle = title ? win.getComputedStyle(title).textAlign==='center' && parseFloat(win.getComputedStyle(title).borderBottomWidth)>0 : false;
+      var okMc = mc ? win.getComputedStyle(mc).display==='flex' && win.getComputedStyle(mc).flexDirection==='column' : false;
+      var okMcCenter = mc ? win.getComputedStyle(mc).justifyContent.indexOf('center')>-1 && win.getComputedStyle(mc).alignItems==='center' : false;
+      var okMenuSize = menus.length>0 && approx(num(win.getComputedStyle(menus[0]),'width'),200) && approx(num(win.getComputedStyle(menus[0]),'height'),35);
+      var okMenuStyle = menus.length>0 && win.getComputedStyle(menus[0]).textAlign==='center' && parseFloat(win.getComputedStyle(menus[0]).borderTopLeftRadius)>0;
+      var okHover = rawCss.replace(/\s+/g,'').indexOf('.menu:hover{') > -1 || rawCss.replace(/\s+/g,'').indexOf('.menu:hover') > -1;
+      return [
+        {label:'menu-title 文字置中且有底線', pass: okTitle},
+        {label:'至少有 5 個 .menu 選項', pass: menus.length>=5},
+        {label:'menu-container 用 flex + column 讓選項直向排列', pass: okMc},
+        {label:'menu-container 的內容水平與垂直都置中', pass: okMcCenter},
+        {label:'.menu 寬 200px、高 35px', pass: okMenuSize},
+        {label:'.menu 文字置中、有圓角', pass: okMenuStyle},
+        {label:'有寫 .menu:hover 的滑鼠移入效果', pass: okHover}
+      ];
+    }
+  },
+  {
+    title: "跑馬燈與內容視窗",
+    concept: "right-top 放跑馬燈文字（&lt;marquee&gt;），right-bottom 放一個 &lt;iframe&gt;，用來顯示點選選單後切換的頁面內容。iframe 要設定 width:100%、height:100% 撐滿區塊。",
+    tasks: [
+      "right-top 裡加上 &lt;marquee&gt;歡迎光臨...&lt;/marquee&gt;",
+      "right-bottom 裡加上 &lt;iframe name=\"myFrame\"&gt;&lt;/iframe&gt;",
+      "CSS：marquee 設定顏色、字體；iframe 設定 width:100%、height:100%"
+    ],
+    hint: "name 屬性的名字你可以自己取（例如 myFrame），但要記住它、等一下第 9 關會用到，而且大小寫要完全一致。",
+    ref:
+'<div class="right-top">\n' +
+'    <marquee>歡迎光臨校園社團介紹網</marquee>\n' +
+'</div>\n' +
+'<div class="right-bottom">\n' +
+'    <iframe name="myFrame"></iframe>\n' +
+'</div>\n\n' +
+'marquee { color:blue; font-family:"標楷體"; font-size:24px; }\n' +
+'iframe { width:100%; height:100%; }',
+    check: function(doc, win){
+      var rt = doc.querySelector('.right-top');
+      var rb = doc.querySelector('.right-bottom');
+      var marquee = rt ? rt.querySelector('marquee') : null;
+      var iframeEl = rb ? rb.querySelector('iframe') : null;
+      var okMarquee = marquee ? marquee.textContent.trim().length>0 : false;
+      var okIframeName = iframeEl ? !!iframeEl.getAttribute('name') : false;
+      var okFill = false;
+      if(iframeEl && rb){
+        var r1 = iframeEl.getBoundingClientRect(), r2 = rb.getBoundingClientRect();
+        okFill = Math.abs(r1.width-r2.width)<=2 && Math.abs(r1.height-r2.height)<=2;
+      }
+      return [
+        {label:'right-top 裡有 <marquee> 且有文字內容', pass: okMarquee},
+        {label:'right-bottom 裡有 <iframe> 且設定了 name 屬性', pass: okIframeName},
+        {label:'iframe 寬高撐滿 right-bottom（width/height:100%）', pass: okFill}
+      ];
+    }
+  },
+  {
+    title: "除錯邊框技巧",
+    concept: "寫版面時常常看不出每一塊的邊界在哪裡，可以先把 background-color 註解掉、改用 border:1px solid black，讓每個區塊的範圍清楚顯示出來，確認無誤後再視需要調整。",
+    tasks: [
+      "挑至少 4 個主要區塊（header / container-left / container-right / footer）加上 border:1px solid black",
+      "header 的邊框需為 1px 實線（solid）"
+    ],
+    hint: "這一步主要是練習『用邊框除錯』的技巧，顏色可以保留或先拿掉都沒關係，重點是邊框線要看得到。",
+    ref:
+'.header { border:1px solid black; }\n' +
+'.container-left { border:1px solid black; }\n' +
+'.container-right { border:1px solid black; }\n' +
+'.footer { border:1px solid black; }',
+    check: function(doc, win){
+      function hasBorder(el){
+        if(!el) return false;
         var cs = win.getComputedStyle(el);
-        return Math.abs(parseFloat(cs.marginLeft) - parseFloat(cs.marginRight)) <= 1;
+        return ['borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth'].some(function(p){ return parseFloat(cs[p])>0; });
       }
-
-      // ---------- step definitions ----------
-      var coreSteps = [
-        {
-          title: "建立頁面骨架",
-          concept: "header、footer 和 container 是平行的三塊；container 裡面才放 container-left 和 container-right —— 有包在同一個父層，之後才能用 flex 讓它們並排。",
-          tasks: [
-            "在 &lt;body&gt; 裡依序寫出：header、container、footer 三個區塊",
-            "container 裡面放 container-left 和 container-right 兩個區塊",
-            "class 名稱請用：header / container / container-left / container-right / footer"
-          ],
-          hint: "記得 container-left 和 container-right 不是直接寫在 body 底下，而是要先有一個 class=\"container\" 的 div 包住它們兩個。",
-          ref:
-            '<div class="header">header</div>\n' +
-            '<div class="container">\n' +
-            '    <div class="container-left">container-left</div>\n' +
-            '    <div class="container-right">container-right</div>\n' +
-            '</div>\n' +
-            '<div class="footer">footer</div>',
-          check: function (doc) {
-            var body = doc.body;
-            var header = doc.querySelector('body > .header');
-            var container = doc.querySelector('body > .container');
-            var footer = doc.querySelector('body > .footer');
-            var left = container ? container.querySelector(':scope > .container-left') : null;
-            var right = container ? container.querySelector(':scope > .container-right') : null;
-            var orderOk = false;
-            if (header && container && footer) {
-              var kids = Array.from(body.children);
-              orderOk = kids.indexOf(header) < kids.indexOf(container) && kids.indexOf(container) < kids.indexOf(footer);
-            }
-            return [
-              { label: 'body 下有一個 .header 區塊', pass: !!header },
-              { label: 'body 下有一個 .container 區塊', pass: !!container },
-              { label: '.container 裡面直接包著 .container-left', pass: !!left },
-              { label: '.container 裡面直接包著 .container-right', pass: !!right },
-              { label: 'body 下有一個 .footer 區塊', pass: !!footer },
-              { label: '排列順序正確：header → container → footer', pass: orderOk }
-            ];
-          }
-        },
-        {
-          title: "版面尺寸計算",
-          concept: "整個版面高度是 768px。扣掉 header 的 65px 和 footer 的 20px，剩下的才是 container 的高度，所以要用 calc(768px - 65px - 20px) 算出來，而不是直接寫死數字。",
-          tasks: [
-            "header：width 1024px、height 65px、margin:auto",
-            "container：width 1024px、height: calc(768px - 65px - 20px)、margin:auto、display:flex",
-            "footer：width 1024px、height 20px、margin:auto"
-          ],
-          hint: "calc() 裡面，數字跟 px 中間不能有空格，但是 - 號前後一定要留空格，例如 calc(768px - 65px - 20px)。",
-          ref:
-            '.header { width:1024px; height:65px; margin:auto; }\n' +
-            '.container {\n' +
-            '    width:1024px;\n' +
-            '    height: calc(768px - 65px - 20px);\n' +
-            '    margin:auto;\n' +
-            '    display:flex;\n' +
-            '}\n' +
-            '.footer { width:1024px; height:20px; margin:auto; }',
-          check: function (doc, win) {
-            var header = doc.querySelector('.header');
-            var container = doc.querySelector('.container');
-            var footer = doc.querySelector('.footer');
-            var okBoxSizing = header ? win.getComputedStyle(header).boxSizing === 'border-box' : false;
-            var okHeaderSize = header ? approx(num(win.getComputedStyle(header), 'width'), 1024) && approx(num(win.getComputedStyle(header), 'height'), 65) : false;
-            var okContainerSize = container ? approx(num(win.getComputedStyle(container), 'width'), 1024) && approx(num(win.getComputedStyle(container), 'height'), 683) : false;
-            var okFlex = container ? win.getComputedStyle(container).display === 'flex' : false;
-            var okFooterSize = footer ? approx(num(win.getComputedStyle(footer), 'width'), 1024) && approx(num(win.getComputedStyle(footer), 'height'), 20) : false;
-            var okCentered = centered(win, header) && centered(win, container) && centered(win, footer);
-            return [
-              { label: '套用了 * { box-sizing: border-box }', pass: okBoxSizing },
-              { label: 'header 寬 1024px、高 65px', pass: okHeaderSize },
-              { label: 'container 寬 1024px、高 683px（768−65−20）', pass: okContainerSize },
-              { label: 'container 設定 display:flex', pass: okFlex },
-              { label: 'footer 寬 1024px、高 20px', pass: okFooterSize },
-              { label: 'header、container、footer 都用 margin:auto 水平置中', pass: okCentered }
-            ];
-          }
-        },
-        {
-          title: "左右欄寬度切割",
-          concept: "container-left 固定 215px；container-right 要用「總寬度減去左欄」算出來：calc(100% - 215px)，100% 是指 container 的寬度 1024px，算出來是 809px，小心不要直接寫死錯誤的數字。",
-          tasks: [
-            ".container > .container-left：width 215px",
-            ".container > .container-right：width: calc(100% - 215px)"
-          ],
-          hint: "100% 指的是『父層 container 的寬度』，也就是 1024px，所以 1024 − 215 = 809px，這才是 container-right 真正的寬度。",
-          ref:
-            '.container > .container-left { width:215px; }\n' +
-            '.container > .container-right { width: calc(100% - 215px); }',
-          check: function (doc, win) {
-            var left = doc.querySelector('.container-left');
-            var right = doc.querySelector('.container-right');
-            var container = doc.querySelector('.container');
-            var okLeft = left ? approx(num(win.getComputedStyle(left), 'width'), 215) : false;
-            var okRight = right ? approx(num(win.getComputedStyle(right), 'width'), 809) : false;
-            var okFlexRow = container && left && right ? win.getComputedStyle(container).display === 'flex' && left.parentElement === container && right.parentElement === container : false;
-            return [
-              { label: 'container-left 寬度為 215px', pass: okLeft },
-              { label: 'container-right 寬度為 809px（calc(100% - 215px)）', pass: okRight },
-              { label: '兩欄都還在 .container 裡面、用 flex 並排', pass: okFlexRow }
-            ];
-          }
-        },
-        {
-          title: "上下再分割",
-          concept: "左欄和右欄各自都要再拆成「上半／下半」兩塊。常見錯誤是把 container-left 重複寫兩次、各包一塊 —— 正確做法是「一個 container-left，裡面包兩層」。",
-          tasks: [
-            ".container-left 裡面依序放：left-top、left-bottom（只能有一個 container-left）",
-            ".container-right 裡面依序放：right-top、right-bottom（只能有一個 container-right）"
-          ],
-          hint: "檢查一下你的 HTML 裡，class=\"container-left\" 這幾個字總共出現了幾次？應該只出現一次，裡面再包兩層 div。",
-          ref:
-            '<div class="container-left">\n' +
-            '    <div class="left-top"></div>\n' +
-            '    <div class="left-bottom"></div>\n' +
-            '</div>\n' +
-            '<div class="container-right">\n' +
-            '    <div class="right-top"></div>\n' +
-            '    <div class="right-bottom"></div>\n' +
-            '</div>',
-          check: function (doc) {
-            var leftWrap = doc.querySelectorAll('.container-left');
-            var rightWrap = doc.querySelectorAll('.container-right');
-            var leftOk = leftWrap.length === 1 && leftWrap[0].children.length === 2 &&
-              leftWrap[0].children[0].classList.contains('left-top') &&
-              leftWrap[0].children[1].classList.contains('left-bottom');
-            var rightOk = rightWrap.length === 1 && rightWrap[0].children.length === 2 &&
-              rightWrap[0].children[0].classList.contains('right-top') &&
-              rightWrap[0].children[1].classList.contains('right-bottom');
-            return [
-              { label: '只有一個 .container-left（不是重複的兩個）', pass: leftWrap.length === 1 },
-              { label: '.container-left 依序包著 left-top、left-bottom', pass: leftOk },
-              { label: '只有一個 .container-right（不是重複的兩個）', pass: rightWrap.length === 1 },
-              { label: '.container-right 依序包著 right-top、right-bottom', pass: rightOk }
-            ];
-          }
-        },
-        {
-          title: "子區塊高度計算",
-          concept: "left-bottom 的高度圖上有標明確數字（25px），可以直接寫死；但 left-top 沒有標數字，只能用『總高度 − 已知高度』反推，所以要用 calc(100% - 25px)。右邊同理。",
-          tasks: [
-            "left-bottom：height 25px　／　left-top：height: calc(100% - 25px)",
-            "right-top：height 29px　／　right-bottom：height: calc(100% - 29px)"
-          ],
-          hint: "這裡的 100% 是指 container-left（或 container-right）的高度，也就是 683px，所以 left-top = 683 − 25 = 658px，right-bottom = 683 − 29 = 654px。",
-          ref:
-            '.container-left > .left-bottom { height:25px; }\n' +
-            '.container-left > .left-top { height: calc(100% - 25px); }\n' +
-            '.container-right > .right-top { height:29px; }\n' +
-            '.container-right > .right-bottom { height: calc(100% - 29px); }',
-          check: function (doc, win) {
-            var lt = doc.querySelector('.left-top'), lb = doc.querySelector('.left-bottom');
-            var rt = doc.querySelector('.right-top'), rb = doc.querySelector('.right-bottom');
-            function h(el) { return el ? num(win.getComputedStyle(el), 'height') : NaN; }
-            return [
-              { label: 'left-bottom 高度為 25px', pass: approx(h(lb), 25) },
-              { label: 'left-top 高度為 658px（683−25）', pass: approx(h(lt), 658) },
-              { label: 'right-top 高度為 29px', pass: approx(h(rt), 29) },
-              { label: 'right-bottom 高度為 654px（683−29）', pass: approx(h(rb), 654) }
-            ];
-          }
-        },
-        {
-          title: "社團選單樣式",
-          concept: "menu-container 用 display:flex 搭配 flex-direction:column，讓選項直向排列、並置中；每個 .menu 是一張固定大小的卡片，再加上 :hover 讓滑鼠移上去時有變化。",
-          tasks: [
-            "在 left-top 裡加上 menu-title（標題文字，置中、底線）",
-            "再加上 menu-container，裡面放 5 個 .menu（吉他社、熱舞社...）",
-            ".menu-container：display:flex、flex-direction:column、justify-content 和 align-items 都設 center",
-            ".menu：width 200px、height 35px、文字置中、有圓角（border-radius）",
-            "幫 .menu 加上 :hover 效果（滑鼠移入時改變外觀）"
-          ],
-          hint: "記得圖片資源在這個練習環境裡沒有準備，用 background-color 的變化示範 :hover 效果即可，重點是理解寫法，不是圖片本身。",
-          ref:
-            '.menu-title { text-align:center; border-bottom:1px solid black; }\n' +
-            '.menu-container {\n' +
-            '    display:flex;\n' +
-            '    flex-direction:column;\n' +
-            '    justify-content:center;\n' +
-            '    align-items:center;\n' +
-            '}\n' +
-            '.menu {\n' +
-            '    width:200px; height:35px;\n' +
-            '    text-align:center;\n' +
-            '    border-radius:10px;\n' +
-            '    background-color:lightblue;\n' +
-            '}\n' +
-            '.menu:hover { background-color:skyblue; }',
-          check: function (doc, win, rawCss) {
-            var title = doc.querySelector('.menu-title');
-            var mc = doc.querySelector('.menu-container');
-            var menus = doc.querySelectorAll('.menu');
-            var okTitle = title ? win.getComputedStyle(title).textAlign === 'center' && parseFloat(win.getComputedStyle(title).borderBottomWidth) > 0 : false;
-            var okMc = mc ? win.getComputedStyle(mc).display === 'flex' && win.getComputedStyle(mc).flexDirection === 'column' : false;
-            var okMcCenter = mc ? win.getComputedStyle(mc).justifyContent.indexOf('center') > -1 && win.getComputedStyle(mc).alignItems === 'center' : false;
-            var okMenuSize = menus.length > 0 && approx(num(win.getComputedStyle(menus[0]), 'width'), 200) && approx(num(win.getComputedStyle(menus[0]), 'height'), 35);
-            var okMenuStyle = menus.length > 0 && win.getComputedStyle(menus[0]).textAlign === 'center' && parseFloat(win.getComputedStyle(menus[0]).borderTopLeftRadius) > 0;
-            var okHover = rawCss.replace(/\s+/g, '').indexOf('.menu:hover{') > -1 || rawCss.replace(/\s+/g, '').indexOf('.menu:hover') > -1;
-            return [
-              { label: 'menu-title 文字置中且有底線', pass: okTitle },
-              { label: '至少有 5 個 .menu 選項', pass: menus.length >= 5 },
-              { label: 'menu-container 用 flex + column 讓選項直向排列', pass: okMc },
-              { label: 'menu-container 的內容水平與垂直都置中', pass: okMcCenter },
-              { label: '.menu 寬 200px、高 35px', pass: okMenuSize },
-              { label: '.menu 文字置中、有圓角', pass: okMenuStyle },
-              { label: '有寫 .menu:hover 的滑鼠移入效果', pass: okHover }
-            ];
-          }
-        },
-        {
-          title: "跑馬燈與內容視窗",
-          concept: "right-top 放跑馬燈文字（&lt;marquee&gt;），right-bottom 放一個 &lt;iframe&gt;，用來顯示點選選單後切換的頁面內容。iframe 要設定 width:100%、height:100% 撐滿區塊。",
-          tasks: [
-            "right-top 裡加上 &lt;marquee&gt;歡迎光臨...&lt;/marquee&gt;",
-            "right-bottom 裡加上 &lt;iframe name=\"myFrame\"&gt;&lt;/iframe&gt;",
-            "CSS：marquee 設定顏色、字體；iframe 設定 width:100%、height:100%"
-          ],
-          hint: "name 屬性的名字你可以自己取（例如 myFrame），但要記住它、等一下第 9 關會用到，而且大小寫要完全一致。",
-          ref:
-            '<div class="right-top">\n' +
-            '    <marquee>歡迎光臨校園社團介紹網</marquee>\n' +
-            '</div>\n' +
-            '<div class="right-bottom">\n' +
-            '    <iframe name="myFrame"></iframe>\n' +
-            '</div>\n\n' +
-            'marquee { color:blue; font-family:"標楷體"; font-size:24px; }\n' +
-            'iframe { width:100%; height:100%; }',
-          check: function (doc, win) {
-            var rt = doc.querySelector('.right-top');
-            var rb = doc.querySelector('.right-bottom');
-            var marquee = rt ? rt.querySelector('marquee') : null;
-            var iframeEl = rb ? rb.querySelector('iframe') : null;
-            var okMarquee = marquee ? marquee.textContent.trim().length > 0 : false;
-            var okIframeName = iframeEl ? !!iframeEl.getAttribute('name') : false;
-            var okFill = false;
-            if (iframeEl && rb) {
-              var r1 = iframeEl.getBoundingClientRect(), r2 = rb.getBoundingClientRect();
-              okFill = Math.abs(r1.width - r2.width) <= 2 && Math.abs(r1.height - r2.height) <= 2;
-            }
-            return [
-              { label: 'right-top 裡有 <marquee> 且有文字內容', pass: okMarquee },
-              { label: 'right-bottom 裡有 <iframe> 且設定了 name 屬性', pass: okIframeName },
-              { label: 'iframe 寬高撐滿 right-bottom（width/height:100%）', pass: okFill }
-            ];
-          }
-        },
-        {
-          title: "除錯邊框技巧",
-          concept: "寫版面時常常看不出每一塊的邊界在哪裡，可以先把 background-color 註解掉、改用 border:1px solid black，讓每個區塊的範圍清楚顯示出來，確認無誤後再視需要調整。",
-          tasks: [
-            "挑至少 4 個主要區塊（header / container-left / container-right / footer）加上 border:1px solid black",
-            "header 的邊框需為 1px 實線（solid）"
-          ],
-          hint: "這一步主要是練習『用邊框除錯』的技巧，顏色可以保留或先拿掉都沒關係，重點是邊框線要看得到。",
-          ref:
-            '.header { border:1px solid black; }\n' +
-            '.container-left { border:1px solid black; }\n' +
-            '.container-right { border:1px solid black; }\n' +
-            '.footer { border:1px solid black; }',
-          check: function (doc, win) {
-            function hasBorder(el) {
-              if (!el) return false;
-              var cs = win.getComputedStyle(el);
-              return ['borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'].some(function (p) { return parseFloat(cs[p]) > 0; });
-            }
-            var els = ['.header', '.container-left', '.container-right', '.footer'].map(function (s) { return doc.querySelector(s); });
-            var count = els.filter(hasBorder).length;
-            var header = doc.querySelector('.header');
-            var okHeaderSolid = false;
-            if (header) {
-              var cs = win.getComputedStyle(header);
-              okHeaderSolid = cs.borderTopStyle === 'solid' && Math.abs(parseFloat(cs.borderTopWidth) - 1) <= 0.5;
-            }
-            return [
-              { label: '至少 4 個主要區塊加上了可見的 border', pass: count >= 4 },
-              { label: 'header 的邊框是 1px solid', pass: okHeaderSolid }
-            ];
-          }
-        },
-        {
-          title: "連結對應 iframe",
-          concept: "點選單裡的連結要讓內容顯示在 iframe 裡，必須讓 <a> 的 target 和 <iframe> 的 name 完全一模一樣，包含大小寫 —— 這是最容易被忽略、也最容易出錯的地方。",
-          tasks: [
-            "幫其中一個 .menu 裡的文字加上 &lt;a href=\"...\" target=\"myFrame\"&gt;",
-            "確認這個 target 的值跟第 7 關 iframe 的 name 完全相同（大小寫也要一致）"
-          ],
-          hint: "最常見的錯誤就是一邊寫 myFrame、另一邊寫成 myframe，瀏覽器會把它們當成兩個不同的名字，連結就連不到 iframe。",
-          ref:
-            '<div class="menu">\n' +
-            '    <a href="./guitar_history.html" target="myFrame">吉他社</a>\n' +
-            '</div>',
-          check: function (doc) {
-            var anchors = Array.from(doc.querySelectorAll('a[target]')).filter(function (a) {
-              var t = a.getAttribute('target');
-              return ['_blank', '_top', '_self', '_parent'].indexOf(t) === -1;
-            });
-            var link = anchors[0];
-            var iframeEl = doc.querySelector('iframe[name]');
-            var okMatch = !!(link && iframeEl && link.getAttribute('target') === iframeEl.getAttribute('name'));
-            var okInMenu = !!(link && link.closest('.menu'));
-            var okHref = !!(link && link.getAttribute('href') && link.getAttribute('href').trim().length > 0);
-            return [
-              { label: '選單中有一個 <a> 加上自訂的 target（不是 _top/_blank）', pass: !!link },
-              { label: 'iframe 有設定 name 屬性', pass: !!iframeEl },
-              { label: 'target 與 iframe 的 name 完全相同（含大小寫）', pass: okMatch },
-              { label: '這個連結放在 .menu 裡面', pass: okInMenu },
-              { label: '這個連結有實際的 href（不是空白）', pass: okHref }
-            ];
-          }
-        },
-        {
-          title: "選單列結構（nav）",
-          concept: "子頁面（例如吉他社社史）上方常有一排橫向選單。要特別小心：每個 .item 裡只能包一個「完整」的 <a>，不能把 <a> 疊在一起，也不能漏掉開始或結束標籤。",
-          tasks: [
-            "在 body 裡加上 &lt;nav&gt;，裡面放 3 個 .item，各包一個完整的 &lt;a&gt;",
-            "nav 設定 display:flex 讓選單橫向排列",
-            "第一個連結要加上 target=\"_top\"（跳出 iframe、回到完整首頁）"
-          ],
-          hint: "檢查每個 .item 開始的 <a ...> 跟結束的 </a> 是不是一組一組對好的，中間不要又插了另一個 <a>。",
-          ref:
-            '<nav>\n' +
-            '    <div class="item"><a href="./index.html" target="_top">回首頁</a></div>\n' +
-            '    <div class="item"><a href="./guitar_event.html">近期活動</a></div>\n' +
-            '    <div class="item"><a href="./guitar_learning.html">教學內容</a></div>\n' +
-            '</nav>\n\n' +
-            'nav { display:flex; justify-content:space-around; }',
-          check: function (doc, win) {
-            var nav = doc.querySelector('nav');
-            var okFlex = nav ? win.getComputedStyle(nav).display === 'flex' : false;
-            var items = nav ? Array.from(nav.children).filter(function (c) { return c.classList.contains('item'); }) : [];
-            var okCount = items.length === 3;
-            var eachOneA = okCount && items.every(function (it) {
-              return it.children.length === 1 && it.children[0].tagName === 'A' && it.children[0].textContent.trim().length > 0;
-            });
-            var firstA = items[0] ? items[0].querySelector('a') : null;
-            var okTop = !!(firstA && firstA.getAttribute('target') === '_top');
-            return [
-              { label: '有 <nav>，且設定 display:flex 橫向排列', pass: okFlex },
-              { label: 'nav 裡恰好有 3 個 .item', pass: okCount },
-              { label: '每個 .item 都只包一個完整的 <a>（沒有巢狀或缺標籤）', pass: eachOneA },
-              { label: '第一個連結設定了 target="_top"', pass: okTop }
-            ];
-          }
-        }
+      var els = ['.header','.container-left','.container-right','.footer'].map(function(s){ return doc.querySelector(s); });
+      var count = els.filter(hasBorder).length;
+      var header = doc.querySelector('.header');
+      var okHeaderSolid = false;
+      if(header){
+        var cs = win.getComputedStyle(header);
+        okHeaderSolid = cs.borderTopStyle==='solid' && Math.abs(parseFloat(cs.borderTopWidth)-1)<=0.5;
+      }
+      return [
+        {label:'至少 4 個主要區塊加上了可見的 border', pass: count>=4},
+        {label:'header 的邊框是 1px solid', pass: okHeaderSolid}
       ];
-
-      var finalStep = {
-        title: "總複習：完整頁面檢查",
-        concept: "最後一關會把前面 10 關的重點全部重新檢查一次，確認整個頁面在一起時仍然正確無誤 —— 這就是實際考試交卷前該做的事。",
-        tasks: ["沒有新任務，直接按下方「檢查我的作品」做總複習即可"],
-        hint: "如果有項目沒通過，回到前面對應的關卡（上方數字列）重新檢查調整即可，HTML / CSS 是同一份檔案，直接改。",
-        ref: "（這一關沒有新的程式碼，是整合檢查前面所有關卡）",
-        check: function (doc, win, rawCss) {
-          var all = [];
-          coreSteps.forEach(function (s, i) {
-            s.check(doc, win, rawCss).forEach(function (r) {
-              all.push({ label: '[第' + (i + 1) + '關] ' + r.label, pass: r.pass });
-            });
-          });
-          return all;
-        }
-      };
-
-      var QUICK_BUTTONS = [
-        [
-          { label: 'header 區塊', target: 'html', text: '<div class="header">header</div>\n' },
-          { label: 'container 外層', target: 'html', text: '<div class="container">\n    \n</div>\n' },
-          { label: 'container-left', target: 'html', text: '<div class="container-left">container-left</div>\n' },
-          { label: 'container-right', target: 'html', text: '<div class="container-right">container-right</div>\n' },
-          { label: 'footer 區塊', target: 'html', text: '<div class="footer">footer</div>\n' }
-        ],
-        [
-          { label: '* 基礎設定', target: 'css', text: '* {\n    box-sizing: border-box;\n    overflow: hidden;\n}\n' },
-          { label: '.header 尺寸', target: 'css', text: '.header { width:1024px; height:65px; margin:auto; }\n' },
-          { label: '.container 尺寸+flex', target: 'css', text: '.container {\n    width:1024px;\n    height: calc(768px - 65px - 20px);\n    margin:auto;\n    display:flex;\n}\n' },
-          { label: '.footer 尺寸', target: 'css', text: '.footer { width:1024px; height:20px; margin:auto; }\n' }
-        ],
-        [
-          { label: 'container-left 寬度', target: 'css', text: '.container > .container-left { width:215px; }\n' },
-          { label: 'container-right 寬度(calc)', target: 'css', text: '.container > .container-right { width: calc(100% - 215px); }\n' }
-        ],
-        [
-          { label: 'left-top', target: 'html', text: '<div class="left-top"></div>\n' },
-          { label: 'left-bottom', target: 'html', text: '<div class="left-bottom"></div>\n' },
-          { label: 'right-top', target: 'html', text: '<div class="right-top"></div>\n' },
-          { label: 'right-bottom', target: 'html', text: '<div class="right-bottom"></div>\n' }
-        ],
-        [
-          { label: 'left-bottom 高度', target: 'css', text: '.container-left > .left-bottom { height:25px; }\n' },
-          { label: 'left-top 高度(calc)', target: 'css', text: '.container-left > .left-top { height: calc(100% - 25px); }\n' },
-          { label: 'right-top 高度', target: 'css', text: '.container-right > .right-top { height:29px; }\n' },
-          { label: 'right-bottom 高度(calc)', target: 'css', text: '.container-right > .right-bottom { height: calc(100% - 29px); }\n' }
-        ],
-        [
-          { label: 'menu-title', target: 'html', text: '<div class="menu-title">社團介紹</div>\n' },
-          { label: 'menu-container外層', target: 'html', text: '<div class="menu-container">\n    \n</div>\n' },
-          { label: '一個 menu 選項', target: 'html', text: '<div class="menu">吉他社</div>\n' },
-          { label: '.menu-title 樣式', target: 'css', text: '.menu-title { text-align:center; border-bottom:1px solid black; }\n' },
-          { label: '.menu-container flex直向置中', target: 'css', text: '.menu-container {\n    display:flex;\n    flex-direction:column;\n    justify-content:center;\n    align-items:center;\n}\n' },
-          { label: '.menu 卡片樣式', target: 'css', text: '.menu {\n    width:200px;\n    height:35px;\n    text-align:center;\n    border-radius:10px;\n    background-color:lightblue;\n}\n' },
-          { label: '.menu:hover 效果', target: 'css', text: '.menu:hover { background-color:skyblue; }\n' }
-        ],
-        [
-          { label: '跑馬燈', target: 'html', text: '<marquee>歡迎光臨校園社團介紹網</marquee>\n' },
-          { label: 'iframe', target: 'html', text: '<iframe name="myFrame"></iframe>\n' },
-          { label: 'marquee 樣式', target: 'css', text: 'marquee { color:blue; font-family:"標楷體"; font-size:24px; }\n' },
-          { label: 'iframe 撐滿', target: 'css', text: 'iframe { width:100%; height:100%; }\n' }
-        ],
-        [
-          { label: 'header 邊框', target: 'css', text: '.header { border:1px solid black; }\n' },
-          { label: 'container-left 邊框', target: 'css', text: '.container-left { border:1px solid black; }\n' },
-          { label: 'container-right 邊框', target: 'css', text: '.container-right { border:1px solid black; }\n' },
-          { label: 'footer 邊框', target: 'css', text: '.footer { border:1px solid black; }\n' }
-        ],
-        [
-          { label: '吉他社連結(含target)', target: 'html', text: '<a href="./guitar_history.html" target="myFrame">吉他社</a>\n' }
-        ],
-        [
-          { label: 'nav 外層', target: 'html', text: '<nav>\n    \n</nav>\n' },
-          { label: 'item+連結(回首頁)', target: 'html', text: '<div class="item"><a href="./index.html" target="_top">回首頁</a></div>\n' },
-          { label: 'item+連結(近期活動)', target: 'html', text: '<div class="item"><a href="./guitar_event.html">近期活動</a></div>\n' },
-          { label: 'item+連結(教學內容)', target: 'html', text: '<div class="item"><a href="./guitar_learning.html">教學內容</a></div>\n' },
-          { label: 'nav 橫向排列', target: 'css', text: 'nav { display:flex; justify-content:space-around; }\n' }
-        ],
-        []
+    }
+  },
+  {
+    title: "連結對應 iframe",
+    concept: "點選單裡的連結要讓內容顯示在 iframe 裡，必須讓 <a> 的 target 和 <iframe> 的 name 完全一模一樣，包含大小寫 —— 這是最容易被忽略、也最容易出錯的地方。",
+    tasks: [
+      "幫其中一個 .menu 裡的文字加上 &lt;a href=\"...\" target=\"myFrame\"&gt;",
+      "確認這個 target 的值跟第 7 關 iframe 的 name 完全相同（大小寫也要一致）"
+    ],
+    hint: "最常見的錯誤就是一邊寫 myFrame、另一邊寫成 myframe，瀏覽器會把它們當成兩個不同的名字，連結就連不到 iframe。",
+    ref:
+'<div class="menu">\n' +
+'    <a href="./guitar_history.html" target="myFrame">吉他社</a>\n' +
+'</div>',
+    check: function(doc){
+      var anchors = Array.from(doc.querySelectorAll('a[target]')).filter(function(a){
+        var t = a.getAttribute('target');
+        return ['_blank','_top','_self','_parent'].indexOf(t) === -1;
+      });
+      var link = anchors[0];
+      var iframeEl = doc.querySelector('iframe[name]');
+      var okMatch = !!(link && iframeEl && link.getAttribute('target') === iframeEl.getAttribute('name'));
+      var okInMenu = !!(link && link.closest('.menu'));
+      var okHref = !!(link && link.getAttribute('href') && link.getAttribute('href').trim().length>0);
+      return [
+        {label:'選單中有一個 <a> 加上自訂的 target（不是 _top/_blank）', pass: !!link},
+        {label:'iframe 有設定 name 屬性', pass: !!iframeEl},
+        {label:'target 與 iframe 的 name 完全相同（含大小寫）', pass: okMatch},
+        {label:'這個連結放在 .menu 裡面', pass: okInMenu},
+        {label:'這個連結有實際的 href（不是空白）', pass: okHref}
       ];
+    }
+  },
+  {
+    title: "選單列結構（nav）",
+    concept: "子頁面（例如吉他社社史）上方常有一排橫向選單。要特別小心：每個 .item 裡只能包一個「完整」的 <a>，不能把 <a> 疊在一起，也不能漏掉開始或結束標籤。",
+    tasks: [
+      "在 body 裡加上 &lt;nav&gt;，裡面放 3 個 .item，各包一個完整的 &lt;a&gt;",
+      "nav 設定 display:flex 讓選單橫向排列",
+      "第一個連結要加上 target=\"_top\"（跳出 iframe、回到完整首頁）"
+    ],
+    hint: "檢查每個 .item 開始的 <a ...> 跟結束的 </a> 是不是一組一組對好的，中間不要又插了另一個 <a>。",
+    ref:
+'<nav>\n' +
+'    <div class="item"><a href="./index.html" target="_top">回首頁</a></div>\n' +
+'    <div class="item"><a href="./guitar_event.html">近期活動</a></div>\n' +
+'    <div class="item"><a href="./guitar_learning.html">教學內容</a></div>\n' +
+'</nav>\n\n' +
+'nav { display:flex; justify-content:space-around; }',
+    check: function(doc, win){
+      var nav = doc.querySelector('nav');
+      var okFlex = nav ? win.getComputedStyle(nav).display==='flex' : false;
+      var items = nav ? Array.from(nav.children).filter(function(c){ return c.classList.contains('item'); }) : [];
+      var okCount = items.length===3;
+      var eachOneA = okCount && items.every(function(it){
+        return it.children.length===1 && it.children[0].tagName==='A' && it.children[0].textContent.trim().length>0;
+      });
+      var firstA = items[0] ? items[0].querySelector('a') : null;
+      var okTop = !!(firstA && firstA.getAttribute('target')==='_top');
+      return [
+        {label:'有 <nav>，且設定 display:flex 橫向排列', pass: okFlex},
+        {label:'nav 裡恰好有 3 個 .item', pass: okCount},
+        {label:'每個 .item 都只包一個完整的 <a>（沒有巢狀或缺標籤）', pass: eachOneA},
+        {label:'第一個連結設定了 target="_top"', pass: okTop}
+      ];
+    }
+  }
+  ];
 
-      var STEPS = coreSteps.concat([finalStep]);
-      var TOTAL = STEPS.length;
+  var finalStep = {
+    title: "總複習：完整頁面檢查",
+    concept: "最後一關會把前面 10 關的重點全部重新檢查一次，確認整個頁面在一起時仍然正確無誤 —— 這就是實際考試交卷前該做的事。",
+    tasks: ["沒有新任務，直接按下方「檢查我的作品」做總複習即可"],
+    hint: "如果有項目沒通過，回到前面對應的關卡（上方數字列）重新檢查調整即可，HTML / CSS 是同一份檔案，直接改。",
+    ref: "（這一關沒有新的程式碼，是整合檢查前面所有關卡）",
+    check: function(doc, win, rawCss){
+      var all = [];
+      coreSteps.forEach(function(s, i){
+        s.check(doc, win, rawCss).forEach(function(r){
+          all.push({label: '[第' + (i+1) + '關] ' + r.label, pass: r.pass});
+        });
+      });
+      return all;
+    }
+  };
 
-      // ---------- state ----------
-      var state = {
-        current: 0,
-        maxUnlocked: 0,
-        completed: new Array(TOTAL).fill(false)
-      };
+  var QUICK_BUTTONS = [
+    [
+      {label:'header 區塊', target:'html', text:'<div class="header">header</div>\n'},
+      {label:'container 外層', target:'html', text:'<div class="container">\n    \n</div>\n'},
+      {label:'container-left', target:'html', text:'<div class="container-left">container-left</div>\n'},
+      {label:'container-right', target:'html', text:'<div class="container-right">container-right</div>\n'},
+      {label:'footer 區塊', target:'html', text:'<div class="footer">footer</div>\n'}
+    ],
+    [
+      {label:'* 基礎設定', target:'css', text:'* {\n    box-sizing: border-box;\n    overflow: hidden;\n}\n'},
+      {label:'.header 尺寸', target:'css', text:'.header { width:1024px; height:65px; margin:auto; }\n'},
+      {label:'.container 尺寸+flex', target:'css', text:'.container {\n    width:1024px;\n    height: calc(768px - 65px - 20px);\n    margin:auto;\n    display:flex;\n}\n'},
+      {label:'.footer 尺寸', target:'css', text:'.footer { width:1024px; height:20px; margin:auto; }\n'}
+    ],
+    [
+      {label:'container-left 寬度', target:'css', text:'.container > .container-left { width:215px; }\n'},
+      {label:'container-right 寬度(calc)', target:'css', text:'.container > .container-right { width: calc(100% - 215px); }\n'}
+    ],
+    [
+      {label:'left-top', target:'html', text:'<div class="left-top"></div>\n'},
+      {label:'left-bottom', target:'html', text:'<div class="left-bottom"></div>\n'},
+      {label:'right-top', target:'html', text:'<div class="right-top"></div>\n'},
+      {label:'right-bottom', target:'html', text:'<div class="right-bottom"></div>\n'}
+    ],
+    [
+      {label:'left-bottom 高度', target:'css', text:'.container-left > .left-bottom { height:25px; }\n'},
+      {label:'left-top 高度(calc)', target:'css', text:'.container-left > .left-top { height: calc(100% - 25px); }\n'},
+      {label:'right-top 高度', target:'css', text:'.container-right > .right-top { height:29px; }\n'},
+      {label:'right-bottom 高度(calc)', target:'css', text:'.container-right > .right-bottom { height: calc(100% - 29px); }\n'}
+    ],
+    [
+      {label:'menu-title', target:'html', text:'<div class="menu-title">社團介紹</div>\n'},
+      {label:'menu-container外層', target:'html', text:'<div class="menu-container">\n    \n</div>\n'},
+      {label:'一個 menu 選項', target:'html', text:'<div class="menu">吉他社</div>\n'},
+      {label:'.menu-title 樣式', target:'css', text:'.menu-title { text-align:center; border-bottom:1px solid black; }\n'},
+      {label:'.menu-container flex直向置中', target:'css', text:'.menu-container {\n    display:flex;\n    flex-direction:column;\n    justify-content:center;\n    align-items:center;\n}\n'},
+      {label:'.menu 卡片樣式', target:'css', text:'.menu {\n    width:200px;\n    height:35px;\n    text-align:center;\n    border-radius:10px;\n    background-color:lightblue;\n}\n'},
+      {label:'.menu:hover 效果', target:'css', text:'.menu:hover { background-color:skyblue; }\n'}
+    ],
+    [
+      {label:'跑馬燈', target:'html', text:'<marquee>歡迎光臨校園社團介紹網</marquee>\n'},
+      {label:'iframe', target:'html', text:'<iframe name="myFrame"></iframe>\n'},
+      {label:'marquee 樣式', target:'css', text:'marquee { color:blue; font-family:"標楷體"; font-size:24px; }\n'},
+      {label:'iframe 撐滿', target:'css', text:'iframe { width:100%; height:100%; }\n'}
+    ],
+    [
+      {label:'header 邊框', target:'css', text:'.header { border:1px solid black; }\n'},
+      {label:'container-left 邊框', target:'css', text:'.container-left { border:1px solid black; }\n'},
+      {label:'container-right 邊框', target:'css', text:'.container-right { border:1px solid black; }\n'},
+      {label:'footer 邊框', target:'css', text:'.footer { border:1px solid black; }\n'}
+    ],
+    [
+      {label:'吉他社連結(含target)', target:'html', text:'<a href="./guitar_history.html" target="myFrame">吉他社</a>\n'}
+    ],
+    [
+      {label:'nav 外層', target:'html', text:'<nav>\n    \n</nav>\n'},
+      {label:'item+連結(回首頁)', target:'html', text:'<div class="item"><a href="./index.html" target="_top">回首頁</a></div>\n'},
+      {label:'item+連結(近期活動)', target:'html', text:'<div class="item"><a href="./guitar_event.html">近期活動</a></div>\n'},
+      {label:'item+連結(教學內容)', target:'html', text:'<div class="item"><a href="./guitar_learning.html">教學內容</a></div>\n'},
+      {label:'nav 橫向排列', target:'css', text:'nav { display:flex; justify-content:space-around; }\n'}
+    ],
+    []
+  ];
 
-      function loadState() {
-        try {
-          var raw = localStorage.getItem(LS_PROGRESS);
-          if (raw) {
-            var p = JSON.parse(raw);
-            if (p && typeof p.current === "number" && Array.isArray(p.completed) && p.completed.length === TOTAL) {
-              state = p;
-            }
-          }
-        } catch (e) { }
-      }
-      function saveState() {
-        try { localStorage.setItem(LS_PROGRESS, JSON.stringify(state)); } catch (e) { }
-      }
+  var TERMS = [
+    [],
+    [
+      {term:'calc()', explain:'可以在 CSS 裡直接做加減乘除運算，例如 calc(768px - 65px - 20px) 會自動算出剩下的高度。'},
+      {term:'display:flex', explain:'讓這個區塊裡的子元素變成「橫向排列」，是做左右並排版面最常用的寫法。'},
+      {term:'margin:auto', explain:'在有固定寬度的區塊上，讓它在父層裡「水平置中」。'}
+    ],
+    [
+      {term:'.a > .b', explain:'中間這個 > 符號代表「直接子層」，只選到 .a 底下緊接著的 .b，不會選到更裡面的孫層元素。'}
+    ],
+    [],
+    [],
+    [
+      {term:'flex-direction:column', explain:'預設 flex 是橫向排列，加上這行會改成「直向排列」。'},
+      {term:'justify-content / align-items', explain:'兩個都是用來「置中」子元素的，前者管主軸方向、後者管交叉軸方向，直向排列時通常要兩個一起設定才會整個置中。'},
+      {term:':hover', explain:'加在選擇器後面，代表「滑鼠移上去的時候」才套用的樣式，放開滑鼠就恢復原樣。'}
+    ],
+    [
+      {term:'<marquee>', explain:'會自動橫向跑動的文字標籤，瀏覽器會讓裡面的文字不斷從一邊跑到另一邊。'},
+      {term:'<iframe>', explain:'在頁面裡嵌入「另一個独立的網頁」，像是畫面裡開了一個小視窗，裡面可以顯示別的 html 檔案內容。'},
+      {term:'name="myFrame"', explain:'幫這個 iframe 取一個名字，之後可以用連結的 target 指定「點了之後要顯示在這個名字的視窗裡」。'}
+    ],
+    [],
+    [
+      {term:'target="myFrame"', explain:'告訴瀏覽器「點這個連結後，不要跳到新分頁，而是把內容顯示在名字叫 myFrame 的那個 iframe 裡」，這個名字要跟 iframe 的 name 完全一樣，包含大小寫。'}
+    ],
+    [
+      {term:'<nav>', explain:'專門用來包「選單連結」的語意化標籤，功能跟 div 差不多，但瀏覽器和搜尋引擎看得懂這是一個導覽選單。'},
+      {term:'target="_top"', explain:'這是瀏覽器內建的特殊值，代表「跳出所有 iframe，在最外層整個視窗開啟」，跟自訂名字不一樣。'}
+    ],
+    []
+  ];
 
-      function loadCode() {
-        var h, c;
-        try { h = localStorage.getItem(LS_HTML); } catch (e) { }
-        try { c = localStorage.getItem(LS_CSS); } catch (e) { }
-        return { html: h !== null ? h : STARTER_HTML, css: c !== null ? c : STARTER_CSS };
-      }
-      function saveCode() {
-        try { localStorage.setItem(LS_HTML, editorHtml.value); } catch (e) { }
-        try { localStorage.setItem(LS_CSS, editorCss.value); } catch (e) { }
-      }
+  var STEPS = coreSteps.concat([finalStep]);
+  var TOTAL = STEPS.length;
 
-      // ---------- DOM refs ----------
-      var rail = document.getElementById('rail');
-      var stepNum = document.getElementById('stepNum');
-      var stepTitle = document.getElementById('stepTitle');
-      var stepConcept = document.getElementById('stepConcept');
-      var stepTasks = document.getElementById('stepTasks');
-      var stepHint = document.getElementById('stepHint');
-      var stepRef = document.getElementById('stepRef');
-      var editorHtml = document.getElementById('editorHtml');
-      var editorCss = document.getElementById('editorCss');
-      var tabHtml = document.getElementById('tabHtml');
-      var tabCss = document.getElementById('tabCss');
-      var previewFrame = document.getElementById('previewFrame');
-      var btnPreview = document.getElementById('btnPreview');
-      var btnCheck = document.getElementById('btnCheck');
-      var btnNext = document.getElementById('btnNext');
-      var resultPanel = document.getElementById('resultPanel');
-      var resultSummary = document.getElementById('resultSummary');
-      var checklist = document.getElementById('checklist');
-      var progressText = document.getElementById('progressText');
-      var finishBanner = document.getElementById('finishBanner');
-      var quickPanel = document.getElementById('quickPanel');
-      var btnReset = document.getElementById('btnReset');
-      var resetModal = document.getElementById('resetModal');
-      var resetCancel = document.getElementById('resetCancel');
-      var resetConfirm = document.getElementById('resetConfirm');
+  // ---------- state ----------
+  var state = {
+    current: 0,
+    maxUnlocked: 0,
+    completed: new Array(TOTAL).fill(false)
+  };
 
-      // ---------- init ----------
-      loadState();
-      var code = loadCode();
-      editorHtml.value = code.html;
-      editorCss.value = code.css;
-
-      function renderRail() {
-        rail.innerHTML = "";
-        for (var i = 0; i < TOTAL; i++) {
-          var b = document.createElement('button');
-          b.className = 'tick';
-          b.textContent = (i + 1);
-          var st = i === state.current ? 'current' : (state.completed[i] ? 'done' : (i <= state.maxUnlocked ? 'open' : 'locked'));
-          b.setAttribute('data-state', st);
-          b.disabled = i > state.maxUnlocked;
-          (function (idx) {
-            b.addEventListener('click', function () { goToStep(idx); });
-          })(i);
-          rail.appendChild(b);
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(LS_PROGRESS);
+      if(raw){
+        var p = JSON.parse(raw);
+        if(p && typeof p.current==="number" && Array.isArray(p.completed) && p.completed.length===TOTAL){
+          state = p;
         }
       }
+    }catch(e){}
+  }
+  function saveState(){
+    try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(state)); }catch(e){}
+  }
 
-      function renderQuick() {
-        quickPanel.innerHTML = "";
-        var list = QUICK_BUTTONS[state.current] || [];
-        if (list.length === 0) {
-          var note = document.createElement('div');
-          note.style.fontSize = '13px';
-          note.style.color = 'var(--ink-dim)';
-          note.textContent = '這一關沒有新的快速按鈕，回頭用前面關卡學過的寫法檢查看看就好。';
-          quickPanel.appendChild(note);
-          return;
-        }
-        list.forEach(function (q) {
-          var b = document.createElement('button');
-          b.className = 'qbtn';
-          b.type = 'button';
-          b.setAttribute('data-target', q.target);
-          b.textContent = q.label;
-          b.addEventListener('click', function () {
-            showTab(q.target);
-            insertAtCursor(q.text);
-          });
-          quickPanel.appendChild(b);
-        });
-      }
+  function loadCode(){
+    var h, c;
+    try{ h = localStorage.getItem(LS_HTML); }catch(e){}
+    try{ c = localStorage.getItem(LS_CSS); }catch(e){}
+    return { html: h!==null ? h : STARTER_HTML, css: c!==null ? c : STARTER_CSS };
+  }
+  function saveCode(){
+    try{ localStorage.setItem(LS_HTML, editorHtml.value); }catch(e){}
+    try{ localStorage.setItem(LS_CSS, editorCss.value); }catch(e){}
+  }
 
-      function renderStep() {
-        var s = STEPS[state.current];
-        stepNum.textContent = (state.current + 1);
-        stepTitle.textContent = s.title;
-        stepConcept.innerHTML = s.concept;
-        stepTasks.innerHTML = "";
-        s.tasks.forEach(function (t) {
-          var li = document.createElement('li');
-          li.innerHTML = t;
-          stepTasks.appendChild(li);
-        });
-        stepHint.textContent = s.hint;
-        stepRef.textContent = s.ref;
-        renderQuick();
-        resultPanel.style.display = 'none';
-        btnNext.style.display = state.completed[state.current] && state.current < TOTAL - 1 ? 'inline-block' : 'none';
-        var doneCount = state.completed.filter(Boolean).length;
-        progressText.textContent = doneCount + ' / ' + TOTAL;
-        finishBanner.style.display = state.completed.every(Boolean) ? 'block' : 'none';
-        renderRail();
-      }
+  // ---------- DOM refs ----------
+  var rail = document.getElementById('rail');
+  var stepNum = document.getElementById('stepNum');
+  var stepTitle = document.getElementById('stepTitle');
+  var stepConcept = document.getElementById('stepConcept');
+  var stepTasks = document.getElementById('stepTasks');
+  var stepHint = document.getElementById('stepHint');
+  var stepRef = document.getElementById('stepRef');
+  var editorHtml = document.getElementById('editorHtml');
+  var editorCss = document.getElementById('editorCss');
+  var tabHtml = document.getElementById('tabHtml');
+  var tabCss = document.getElementById('tabCss');
+  var previewFrame = document.getElementById('previewFrame');
+  var btnPreview = document.getElementById('btnPreview');
+  var btnCheck = document.getElementById('btnCheck');
+  var btnNext = document.getElementById('btnNext');
+  var resultPanel = document.getElementById('resultPanel');
+  var resultSummary = document.getElementById('resultSummary');
+  var checklist = document.getElementById('checklist');
+  var progressText = document.getElementById('progressText');
+  var finishBanner = document.getElementById('finishBanner');
+  var quickPanel = document.getElementById('quickPanel');
+  var termsBox = document.getElementById('termsBox');
+  var btnReset = document.getElementById('btnReset');
+  var resetModal = document.getElementById('resetModal');
+  var resetCancel = document.getElementById('resetCancel');
+  var resetConfirm = document.getElementById('resetConfirm');
 
-      function goToStep(idx) {
-        if (idx > state.maxUnlocked) return;
-        state.current = idx;
-        saveState();
-        renderStep();
-      }
+  // ---------- init ----------
+  loadState();
+  var code = loadCode();
+  editorHtml.value = code.html;
+  editorCss.value = code.css;
 
-      // ---------- tabs ----------
-      function showTab(which) {
-        var isHtml = which === 'html';
-        editorHtml.style.display = isHtml ? 'block' : 'none';
-        editorCss.style.display = isHtml ? 'none' : 'block';
-        tabHtml.setAttribute('data-active', isHtml ? 'true' : 'false');
-        tabCss.setAttribute('data-active', isHtml ? 'false' : 'true');
-      }
-      tabHtml.addEventListener('click', function () { showTab('html'); });
-      tabCss.addEventListener('click', function () { showTab('css'); });
+  function renderRail(){
+    rail.innerHTML = "";
+    for(var i=0;i<TOTAL;i++){
+      var b = document.createElement('button');
+      b.className = 'tick';
+      b.textContent = (i+1);
+      var st = i===state.current ? 'current' : (state.completed[i] ? 'done' : (i<=state.maxUnlocked ? 'open' : 'locked'));
+      b.setAttribute('data-state', st);
+      b.disabled = i>state.maxUnlocked;
+      (function(idx){
+        b.addEventListener('click', function(){ goToStep(idx); });
+      })(i);
+      rail.appendChild(b);
+    }
+  }
 
-      // ---------- mobile symbol toolbar ----------
-      function activeEditor() {
-        return editorHtml.style.display !== 'none' ? editorHtml : editorCss;
-      }
-      function insertAtCursor(text) {
-        var ta = activeEditor();
+  function renderQuick(){
+    quickPanel.innerHTML = "";
+    var list = QUICK_BUTTONS[state.current] || [];
+    if(list.length===0){
+      var note = document.createElement('div');
+      note.style.fontSize = '13px';
+      note.style.color = 'var(--ink-dim)';
+      note.textContent = '這一關沒有新的快速按鈕，回頭用前面關卡學過的寫法檢查看看就好。';
+      quickPanel.appendChild(note);
+      return;
+    }
+    list.forEach(function(q){
+      var b = document.createElement('button');
+      b.className = 'qbtn';
+      b.type = 'button';
+      b.setAttribute('data-target', q.target);
+      b.textContent = q.label;
+      b.addEventListener('click', function(){
+        showTab(q.target);
+        insertAtCursor(q.text);
+      });
+      quickPanel.appendChild(b);
+    });
+  }
+
+  function renderTerms(){
+    termsBox.innerHTML = "";
+    var list = TERMS[state.current] || [];
+    if(list.length===0){ termsBox.classList.remove('show'); return; }
+    termsBox.classList.add('show');
+    var title = document.createElement('div');
+    title.className = 'terms-title';
+    title.textContent = '🔤 這一關會遇到的新語法';
+    termsBox.appendChild(title);
+    list.forEach(function(t){
+      var row = document.createElement('div');
+      row.className = 'term-row';
+      var b = document.createElement('b');
+      b.textContent = t.term;
+      row.appendChild(b);
+      row.appendChild(document.createTextNode('：' + t.explain));
+      termsBox.appendChild(row);
+    });
+  }
+
+  function renderStep(){
+    var s = STEPS[state.current];
+    stepNum.textContent = (state.current+1);
+    stepTitle.textContent = s.title;
+    stepConcept.innerHTML = s.concept;
+    stepTasks.innerHTML = "";
+    s.tasks.forEach(function(t){
+      var li = document.createElement('li');
+      li.innerHTML = t;
+      stepTasks.appendChild(li);
+    });
+    stepHint.textContent = s.hint;
+    stepRef.textContent = s.ref;
+    renderQuick();
+    renderTerms();
+    resultPanel.style.display = 'none';
+    btnNext.style.display = state.completed[state.current] && state.current<TOTAL-1 ? 'inline-block' : 'none';
+    var doneCount = state.completed.filter(Boolean).length;
+    progressText.textContent = doneCount + ' / ' + TOTAL;
+    finishBanner.style.display = state.completed.every(Boolean) ? 'block' : 'none';
+    renderRail();
+  }
+
+  function goToStep(idx){
+    if(idx>state.maxUnlocked) return;
+    state.current = idx;
+    saveState();
+    renderStep();
+  }
+
+  // ---------- tabs ----------
+  function showTab(which){
+    var isHtml = which==='html';
+    editorHtml.style.display = isHtml ? 'block' : 'none';
+    editorCss.style.display = isHtml ? 'none' : 'block';
+    tabHtml.setAttribute('data-active', isHtml ? 'true' : 'false');
+    tabCss.setAttribute('data-active', isHtml ? 'false' : 'true');
+  }
+  tabHtml.addEventListener('click', function(){ showTab('html'); });
+  tabCss.addEventListener('click', function(){ showTab('css'); });
+
+  // ---------- mobile symbol toolbar ----------
+  function activeEditor(){
+    return editorHtml.style.display !== 'none' ? editorHtml : editorCss;
+  }
+  function insertAtCursor(text){
+    var ta = activeEditor();
+    var start = ta.selectionStart, end = ta.selectionEnd;
+    ta.value = ta.value.slice(0,start) + text + ta.value.slice(end);
+    var pos = start + text.length;
+    ta.selectionStart = ta.selectionEnd = pos;
+    saveCode();
+  }
+  var SYMBOLS = ['<','>','/','"',"'",'{','}','(',')',';',':','=','.','-','_','#'];
+  var symbar = document.getElementById('symbar');
+  SYMBOLS.forEach(function(sym){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = sym;
+    b.addEventListener('mousedown', function(e){ e.preventDefault(); insertAtCursor(sym); });
+    symbar.appendChild(b);
+  });
+  var tabBtn = document.createElement('button');
+  tabBtn.type = 'button';
+  tabBtn.textContent = 'Tab⇥';
+  tabBtn.addEventListener('mousedown', function(e){ e.preventDefault(); insertAtCursor('    '); });
+  symbar.appendChild(tabBtn);
+
+  [editorHtml, editorCss].forEach(function(ta){
+    ta.addEventListener('keydown', function(e){
+      if(e.key === 'Tab'){
+        e.preventDefault();
         var start = ta.selectionStart, end = ta.selectionEnd;
-        ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
-        var pos = start + text.length;
-        ta.selectionStart = ta.selectionEnd = pos;
-        saveCode();
+        ta.value = ta.value.slice(0,start) + '    ' + ta.value.slice(end);
+        ta.selectionStart = ta.selectionEnd = start+4;
       }
-      var SYMBOLS = ['<', '>', '/', '"', "'", '{', '}', '(', ')', ';', ':', '=', '.', '-', '_', '#'];
-      var symbar = document.getElementById('symbar');
-      SYMBOLS.forEach(function (sym) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = sym;
-        b.addEventListener('mousedown', function (e) { e.preventDefault(); insertAtCursor(sym); });
-        symbar.appendChild(b);
-      });
-      var tabBtn = document.createElement('button');
-      tabBtn.type = 'button';
-      tabBtn.textContent = 'Tab⇥';
-      tabBtn.addEventListener('mousedown', function (e) { e.preventDefault(); insertAtCursor('    '); });
-      symbar.appendChild(tabBtn);
+    });
+    ta.addEventListener('input', function(){ saveCode(); });
+  });
 
-      [editorHtml, editorCss].forEach(function (ta) {
-        ta.addEventListener('keydown', function (e) {
-          if (e.key === 'Tab') {
-            e.preventDefault();
-            var start = ta.selectionStart, end = ta.selectionEnd;
-            ta.value = ta.value.slice(0, start) + '    ' + ta.value.slice(end);
-            ta.selectionStart = ta.selectionEnd = start + 4;
-          }
-        });
-        ta.addEventListener('input', function () { saveCode(); });
-      });
+  // ---------- preview / validate ----------
+  function buildCombinedDoc(){
+    var html = editorHtml.value;
+    var css = editorCss.value;
+    var styleTag = '<style>' + css + '</style>';
+    if(html.indexOf('</head>') > -1){
+      return html.replace('</head>', styleTag + '</head>');
+    }
+    return styleTag + html;
+  }
 
-      // ---------- preview / validate ----------
-      function buildCombinedDoc() {
-        var html = editorHtml.value;
-        var css = editorCss.value;
-        var styleTag = '<style>' + css + '</style>';
-        if (html.indexOf('</head>') > -1) {
-          return html.replace('</head>', styleTag + '</head>');
-        }
-        return styleTag + html;
+  function refreshPreview(){
+    return new Promise(function(resolve){
+      previewFrame.onload = function(){ resolve(); };
+      previewFrame.srcdoc = buildCombinedDoc();
+    });
+  }
+
+  function runCheck(){
+    btnCheck.disabled = true;
+    refreshPreview().then(function(){
+      var doc, win;
+      try{
+        doc = previewFrame.contentDocument;
+        win = previewFrame.contentWindow;
+      }catch(e){
+        showResults([{label:'無法讀取預覽畫面，請再按一次「檢查我的作品」', pass:false}]);
+        btnCheck.disabled = false;
+        return;
       }
-
-      function refreshPreview() {
-        return new Promise(function (resolve) {
-          previewFrame.onload = function () { resolve(); };
-          previewFrame.srcdoc = buildCombinedDoc();
-        });
+      var results;
+      try{
+        results = STEPS[state.current].check(doc, win, editorCss.value);
+      }catch(err){
+        results = [{label:'檢查時發生錯誤，可能是 HTML 結構還沒完成：' + err.message, pass:false}];
       }
+      showResults(results);
+      btnCheck.disabled = false;
+    });
+  }
 
-      function runCheck() {
-        btnCheck.disabled = true;
-        refreshPreview().then(function () {
-          var doc, win;
-          try {
-            doc = previewFrame.contentDocument;
-            win = previewFrame.contentWindow;
-          } catch (e) {
-            showResults([{ label: '無法讀取預覽畫面，請再按一次「檢查我的作品」', pass: false }]);
-            btnCheck.disabled = false;
-            return;
-          }
-          var results;
-          try {
-            results = STEPS[state.current].check(doc, win, editorCss.value);
-          } catch (err) {
-            results = [{ label: '檢查時發生錯誤，可能是 HTML 結構還沒完成：' + err.message, pass: false }];
-          }
-          showResults(results);
-          btnCheck.disabled = false;
-        });
-      }
+  function showResults(results){
+    resultPanel.style.display = 'block';
+    checklist.innerHTML = "";
+    var passCount = 0;
+    results.forEach(function(r){
+      var li = document.createElement('li');
+      li.className = r.pass ? 'pass' : 'fail';
+      li.innerHTML = '<span class="icon">' + (r.pass ? '✓' : '✗') + '</span><span>' + r.label + '</span>';
+      checklist.appendChild(li);
+      if(r.pass) passCount++;
+    });
+    var allPass = passCount === results.length;
+    resultSummary.textContent = allPass
+      ? '這一關全部通過了！'
+      : '目前完成 ' + passCount + ' / ' + results.length + ' 項，再檢查看看還差哪裡：';
+    resultSummary.style.color = allPass ? 'var(--ok)' : 'var(--ink)';
 
-      function showResults(results) {
-        resultPanel.style.display = 'block';
-        checklist.innerHTML = "";
-        var passCount = 0;
-        results.forEach(function (r) {
-          var li = document.createElement('li');
-          li.className = r.pass ? 'pass' : 'fail';
-          li.innerHTML = '<span class="icon">' + (r.pass ? '✓' : '✗') + '</span><span>' + r.label + '</span>';
-          checklist.appendChild(li);
-          if (r.pass) passCount++;
-        });
-        var allPass = passCount === results.length;
-        resultSummary.textContent = allPass
-          ? '這一關全部通過了！'
-          : '目前完成 ' + passCount + ' / ' + results.length + ' 項，再檢查看看還差哪裡：';
-        resultSummary.style.color = allPass ? 'var(--ok)' : 'var(--ink)';
+    if(allPass){
+      state.completed[state.current] = true;
+      if(state.current+1 > state.maxUnlocked) state.maxUnlocked = Math.min(state.current+1, TOTAL-1);
+      saveState();
+      var doneCount = state.completed.filter(Boolean).length;
+      progressText.textContent = doneCount + ' / ' + TOTAL;
+      finishBanner.style.display = state.completed.every(Boolean) ? 'block' : 'none';
+      btnNext.style.display = state.current<TOTAL-1 ? 'inline-block' : 'none';
+      renderRail();
+    }
+  }
 
-        if (allPass) {
-          state.completed[state.current] = true;
-          if (state.current + 1 > state.maxUnlocked) state.maxUnlocked = Math.min(state.current + 1, TOTAL - 1);
-          saveState();
-          var doneCount = state.completed.filter(Boolean).length;
-          progressText.textContent = doneCount + ' / ' + TOTAL;
-          finishBanner.style.display = state.completed.every(Boolean) ? 'block' : 'none';
-          btnNext.style.display = state.current < TOTAL - 1 ? 'inline-block' : 'none';
-          renderRail();
-        }
-      }
+  btnPreview.addEventListener('click', function(){ refreshPreview(); });
+  btnCheck.addEventListener('click', runCheck);
+  btnNext.addEventListener('click', function(){
+    if(state.current < TOTAL-1){ goToStep(state.current+1); }
+  });
 
-      btnPreview.addEventListener('click', function () { refreshPreview(); });
-      btnCheck.addEventListener('click', runCheck);
-      btnNext.addEventListener('click', function () {
-        if (state.current < TOTAL - 1) { goToStep(state.current + 1); }
-      });
+  // ---------- reset ----------
+  btnReset.addEventListener('click', function(){ resetModal.classList.add('show'); });
+  resetCancel.addEventListener('click', function(){ resetModal.classList.remove('show'); });
+  resetConfirm.addEventListener('click', function(){
+    try{
+      localStorage.removeItem(LS_HTML);
+      localStorage.removeItem(LS_CSS);
+      localStorage.removeItem(LS_PROGRESS);
+    }catch(e){}
+    editorHtml.value = STARTER_HTML;
+    editorCss.value = STARTER_CSS;
+    state = { current:0, maxUnlocked:0, completed:new Array(TOTAL).fill(false) };
+    saveState();
+    resetModal.classList.remove('show');
+    renderStep();
+    refreshPreview();
+  });
 
-      // ---------- reset ----------
-      btnReset.addEventListener('click', function () { resetModal.classList.add('show'); });
-      resetCancel.addEventListener('click', function () { resetModal.classList.remove('show'); });
-      resetConfirm.addEventListener('click', function () {
-        try {
-          localStorage.removeItem(LS_HTML);
-          localStorage.removeItem(LS_CSS);
-          localStorage.removeItem(LS_PROGRESS);
-        } catch (e) { }
-        editorHtml.value = STARTER_HTML;
-        editorCss.value = STARTER_CSS;
-        state = { current: 0, maxUnlocked: 0, completed: new Array(TOTAL).fill(false) };
-        saveState();
-        resetModal.classList.remove('show');
-        renderStep();
-        refreshPreview();
-      });
-
-      // ---------- go ----------
-      renderStep();
-      refreshPreview();
-    })();
-  </script>
+  // ---------- go ----------
+  renderStep();
+  refreshPreview();
+})();
+</script>
 </body>
-
 </html>
