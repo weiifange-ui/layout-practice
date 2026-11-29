@@ -16,8 +16,8 @@
     --ink-dim:#5c547c;
     --accent:#5a50e6;
     --accent-2:#2f6b78;
-    --ok:#0f9d45;
-    --ok-bg:rgba(15,157,69,0.1);
+    --ok:#16b863;
+    --ok-bg:rgba(22,184,99,0.12);
     --bad:#d92352;
     --bad-bg:rgba(217,35,82,0.1);
     --code-bg:#f6f3fb;
@@ -40,8 +40,8 @@
       --scan:rgba(0,255,240,0.02);
       --panel:#130c26;
       --panel-border:#2d1c4e;
-      --ink:#e8f4ff;
-      --ink-dim:#9186b8;
+      --ink:#ffffff;
+      --ink-dim:rgba(255,255,255,0.65);
       --accent:#756cff;
       --accent-2:#4d8a99;
       --ok:#39ff14;
@@ -65,8 +65,8 @@
     --scan:rgba(0,255,240,0.02);
     --panel:#130c26;
     --panel-border:#2d1c4e;
-    --ink:#e8f4ff;
-    --ink-dim:#9186b8;
+    --ink:#ffffff;
+    --ink-dim:rgba(255,255,255,0.65);
     --accent:#756cff;
     --accent-2:#4d8a99;
     --ok:#39ff14;
@@ -264,8 +264,8 @@
     backdrop-filter:blur(8px);
     -webkit-backdrop-filter:blur(8px);
   }
-  .qbtn[data-target="html"]{ border-color:var(--accent-2); color:var(--accent-2); }
-  .qbtn[data-target="css"]{ border-color:var(--accent); color:var(--accent); }
+  .qbtn[data-target="html"]{ border-color:var(--accent-2); color:#fff; }
+  .qbtn[data-target="css"]{ border-color:var(--accent); color:#fff; }
   .qbtn:active{ opacity:.65; }
 
   /* workspace */
@@ -291,6 +291,7 @@
     flex-direction:column;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
   }
+  .preview-box{ max-height:440px; overflow:auto; }
   .box-head{
     display:flex; align-items:center; justify-content:space-between;
     border-bottom:1px solid var(--panel-border);
@@ -328,21 +329,61 @@
     cursor:pointer;
   }
   .symbar button:active{ background:var(--accent); color:#fff; }
-  textarea{
-    width:100%; height:300px; resize:vertical;
-    border:none; outline:none;
-    background:var(--field-glass); color:var(--ink);
+  .code-wrap{ position:relative; height:300px; }
+  .code-wrap textarea, .code-wrap pre.highlight-layer{
+    position:absolute; inset:0;
+    margin:0; padding:12px;
+    font-family: ui-monospace, "Cascadia Code","Source Code Pro",Consolas,monospace;
+    font-size:13px; line-height:1.5;
+    white-space:pre-wrap; word-wrap:break-word;
+    box-sizing:border-box;
+  }
+  .code-wrap pre.highlight-layer{
+    color:var(--ink);
+    background:var(--field-glass);
     backdrop-filter:blur(18px) saturate(150%);
     -webkit-backdrop-filter:blur(18px) saturate(150%);
-    font-size:13px; padding:12px; line-height:1.5;
     border-radius:0 0 6px 6px;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:1;
   }
+  .code-wrap textarea{
+    background:transparent;
+    color:transparent;
+    caret-color:var(--ink);
+    border:none; outline:none;
+    overflow:auto;
+    z-index:2;
+  }
+  .tok-tag, .tok-selector{ color:var(--accent-2); font-weight:600; }
+  .tok-attr, .tok-prop{ color:var(--accent); }
+  .tok-string{ color:var(--ok); }
+  .tok-comment{ color:var(--ink-dim); font-style:italic; }
   @media (max-width:480px){
-    textarea{ font-size:16px; }
+    .code-wrap textarea, .code-wrap pre.highlight-layer{ font-size:16px; }
   }
+  .autocomplete-box{
+    position:absolute;
+    display:none;
+    z-index:30;
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:6px;
+    box-shadow:0 6px 18px rgba(0,0,0,.3);
+    font-family: ui-monospace, "Cascadia Code","Source Code Pro",Consolas,monospace;
+    font-size:13px;
+    max-width:240px;
+    overflow:hidden;
+  }
+  .autocomplete-box.show{ display:block; }
+  .ac-item{ padding:6px 10px; cursor:pointer; color:var(--ink); white-space:nowrap; }
+  .ac-item.active{ background:var(--accent); color:#fff; }
+  .ac-item:hover{ background:var(--accent); color:#fff; }
   iframe.preview{
-    width:100%; height:300px; border:none; background:#fff;
+    width:1024px; height:768px; border:none; background:#fff;
     border-radius:0 0 6px 6px;
+    flex-shrink:0;
   }
   .dims{ font-size:11px; color:var(--ink-dim); }
 
@@ -409,7 +450,7 @@
       <h1>📐 版面闖關練習<span>　社團介紹網</span></h1>
       <div class="sub">依照老師教學的順序，一步步組出完整頁面 — 每一關都用瀏覽器實際運算結果檢查，不是對答案</div>
     </div>
-    <div class="progress-pill">完成度 <b id="progressText">0 / 11</b></div>
+    <div class="progress-pill">完成度 <b id="progressText">0 / 11</b> · v1.4.0</div>
   </div>
 
   <div class="rail" id="rail"></div>
@@ -444,8 +485,15 @@
         <span class="dims">手機點符號快速輸入 ↓</span>
       </div>
       <div class="symbar" id="symbar"></div>
-      <textarea id="editorHtml" class="mono" spellcheck="false"></textarea>
-      <textarea id="editorCss" class="mono" spellcheck="false" style="display:none"></textarea>
+      <div class="code-wrap" id="wrapHtml">
+        <pre class="highlight-layer" id="highlightHtml"><code></code></pre>
+        <textarea id="editorHtml" class="mono" spellcheck="false"></textarea>
+      </div>
+      <div class="code-wrap" id="wrapCss" style="display:none">
+        <pre class="highlight-layer" id="highlightCss"><code></code></pre>
+        <textarea id="editorCss" class="mono" spellcheck="false"></textarea>
+      </div>
+      <div class="autocomplete-box" id="autocompleteBox"></div>
     </div>
     <div class="preview-box">
       <div class="box-head">
@@ -457,6 +505,7 @@
   </div>
 
   <div class="actions">
+    <button class="btn btn-ghost" id="btnPrev" style="display:none;">← 上一關</button>
     <button class="btn btn-teal" id="btnPreview">更新預覽</button>
     <button class="btn btn-accent" id="btnCheck">檢查我的作品</button>
     <button class="btn btn-ok btn-next" id="btnNext" style="background:var(--ok);color:#06220f;border-color:var(--ok);">下一關 →</button>
@@ -473,6 +522,7 @@
 
   <div class="bottom-bar">
     <span>進度會自動存在這台瀏覽器裡，重新整理也不會消失</span>
+    <button class="btn btn-ghost" id="btnCheckpoint">尚無過關存檔</button>
     <button class="btn btn-ghost" id="btnReset">重新開始整個練習</button>
   </div>
 </div>
@@ -497,14 +547,13 @@
 
   var STARTER_HTML =
 '<!DOCTYPE html>\n' +
-'<html lang="zh-Hant">\n' +
+'<html lang="en">\n' +
 '<head>\n' +
 '    <meta charset="UTF-8">\n' +
-'    <title>國立科技高中-校園社團介紹網</title>\n' +
-'    <link rel="stylesheet" href="style.css">\n' +
+'    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+'    <title>Document</title>\n' +
 '</head>\n' +
-'<body>\n\n' +
-'</body>\n' +
+'<body>\n    \n</body>\n' +
 '</html>\n';
 
   var STARTER_CSS =
@@ -889,8 +938,8 @@
     [
       {label:'header 區塊', target:'html', text:'<div class="header">header</div>\n'},
       {label:'container 外層', target:'html', text:'<div class="container">\n    \n</div>\n'},
-      {label:'container-left', target:'html', text:'<div class="container-left">container-left</div>\n'},
-      {label:'container-right', target:'html', text:'<div class="container-right">container-right</div>\n'},
+      {label:'container-left', target:'html', text:'<div class="container-left">container-left</div>\n', insertInto:'container'},
+      {label:'container-right', target:'html', text:'<div class="container-right">container-right</div>\n', insertInto:'container'},
       {label:'footer 區塊', target:'html', text:'<div class="footer">footer</div>\n'}
     ],
     [
@@ -904,10 +953,10 @@
       {label:'container-right 寬度(calc)', target:'css', text:'.container > .container-right { width: calc(100% - 215px); }\n'}
     ],
     [
-      {label:'left-top', target:'html', text:'<div class="left-top"></div>\n'},
-      {label:'left-bottom', target:'html', text:'<div class="left-bottom"></div>\n'},
-      {label:'right-top', target:'html', text:'<div class="right-top"></div>\n'},
-      {label:'right-bottom', target:'html', text:'<div class="right-bottom"></div>\n'}
+      {label:'left-top', target:'html', text:'<div class="left-top"></div>\n', insertInto:'container-left'},
+      {label:'left-bottom', target:'html', text:'<div class="left-bottom"></div>\n', insertInto:'container-left'},
+      {label:'right-top', target:'html', text:'<div class="right-top"></div>\n', insertInto:'container-right'},
+      {label:'right-bottom', target:'html', text:'<div class="right-bottom"></div>\n', insertInto:'container-right'}
     ],
     [
       {label:'left-bottom 高度', target:'css', text:'.container-left > .left-bottom { height:25px; }\n'},
@@ -916,17 +965,17 @@
       {label:'right-bottom 高度(calc)', target:'css', text:'.container-right > .right-bottom { height: calc(100% - 29px); }\n'}
     ],
     [
-      {label:'menu-title', target:'html', text:'<div class="menu-title">社團介紹</div>\n'},
-      {label:'menu-container外層', target:'html', text:'<div class="menu-container">\n    \n</div>\n'},
-      {label:'一個 menu 選項', target:'html', text:'<div class="menu">吉他社</div>\n'},
+      {label:'menu-title', target:'html', text:'<div class="menu-title">社團介紹</div>\n', insertInto:'left-top'},
+      {label:'menu-container外層', target:'html', text:'<div class="menu-container">\n    \n</div>\n', insertInto:'left-top'},
+      {label:'一個 menu 選項', target:'html', text:'<div class="menu">吉他社</div>\n', insertInto:'menu-container'},
       {label:'.menu-title 樣式', target:'css', text:'.menu-title { text-align:center; border-bottom:1px solid black; }\n'},
       {label:'.menu-container flex直向置中', target:'css', text:'.menu-container {\n    display:flex;\n    flex-direction:column;\n    justify-content:center;\n    align-items:center;\n}\n'},
       {label:'.menu 卡片樣式', target:'css', text:'.menu {\n    width:200px;\n    height:35px;\n    text-align:center;\n    border-radius:10px;\n    background-color:lightblue;\n}\n'},
       {label:'.menu:hover 效果', target:'css', text:'.menu:hover { background-color:skyblue; }\n'}
     ],
     [
-      {label:'跑馬燈', target:'html', text:'<marquee>歡迎光臨校園社團介紹網</marquee>\n'},
-      {label:'iframe', target:'html', text:'<iframe name="myFrame"></iframe>\n'},
+      {label:'跑馬燈', target:'html', text:'<marquee>歡迎光臨校園社團介紹網</marquee>\n', insertInto:'right-top'},
+      {label:'iframe', target:'html', text:'<iframe name="myFrame"></iframe>\n', insertInto:'right-bottom'},
       {label:'marquee 樣式', target:'css', text:'marquee { color:blue; font-family:"標楷體"; font-size:24px; }\n'},
       {label:'iframe 撐滿', target:'css', text:'iframe { width:100%; height:100%; }\n'}
     ],
@@ -937,13 +986,13 @@
       {label:'footer 邊框', target:'css', text:'.footer { border:1px solid black; }\n'}
     ],
     [
-      {label:'吉他社連結(含target)', target:'html', text:'<a href="./guitar_history.html" target="myFrame">吉他社</a>\n'}
+      {label:'吉他社連結(含target)', target:'html', text:'<a href="./guitar_history.html" target="myFrame">吉他社</a>\n', insertInto:'menu'}
     ],
     [
       {label:'nav 外層', target:'html', text:'<nav>\n    \n</nav>\n'},
-      {label:'item+連結(回首頁)', target:'html', text:'<div class="item"><a href="./index.html" target="_top">回首頁</a></div>\n'},
-      {label:'item+連結(近期活動)', target:'html', text:'<div class="item"><a href="./guitar_event.html">近期活動</a></div>\n'},
-      {label:'item+連結(教學內容)', target:'html', text:'<div class="item"><a href="./guitar_learning.html">教學內容</a></div>\n'},
+      {label:'item+連結(回首頁)', target:'html', text:'<div class="item"><a href="./index.html" target="_top">回首頁</a></div>\n', insertInto:'tag:nav'},
+      {label:'item+連結(近期活動)', target:'html', text:'<div class="item"><a href="./guitar_event.html">近期活動</a></div>\n', insertInto:'tag:nav'},
+      {label:'item+連結(教學內容)', target:'html', text:'<div class="item"><a href="./guitar_learning.html">教學內容</a></div>\n', insertInto:'tag:nav'},
       {label:'nav 橫向排列', target:'css', text:'nav { display:flex; justify-content:space-around; }\n'}
     ],
     []
@@ -989,7 +1038,8 @@
   var state = {
     current: 0,
     maxUnlocked: 0,
-    completed: new Array(TOTAL).fill(false)
+    completed: new Array(TOTAL).fill(false),
+    snapshots: {}
   };
 
   function loadState(){
@@ -999,6 +1049,7 @@
         var p = JSON.parse(raw);
         if(p && typeof p.current==="number" && Array.isArray(p.completed) && p.completed.length===TOTAL){
           state = p;
+          if(!state.snapshots) state.snapshots = {};
         }
       }
     }catch(e){}
@@ -1016,6 +1067,86 @@
   function saveCode(){
     try{ localStorage.setItem(LS_HTML, editorHtml.value); }catch(e){}
     try{ localStorage.setItem(LS_CSS, editorCss.value); }catch(e){}
+    refreshHighlight();
+  }
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  function highlightHTML(code){
+    var out = '';
+    var lastIndex = 0;
+    var re = /(<!--[\s\S]*?-->)|(<\/?[a-zA-Z][\w:-]*)((?:\s+[a-zA-Z_:][\w:-]*(?:\s*=\s*"(?:[^"\\]|\\.)*"|\s*=\s*'(?:[^'\\]|\\.)*')?)*)(\s*\/?>)/g;
+    var m;
+    while((m = re.exec(code)) !== null){
+      out += escapeHtml(code.slice(lastIndex, m.index));
+      if(m[1]){
+        out += '<span class="tok-comment">' + escapeHtml(m[1]) + '</span>';
+      } else {
+        var tagOpen = m[2], attrs = m[3] || '', tagClose = m[4];
+        out += '<span class="tok-tag">' + escapeHtml(tagOpen) + '</span>';
+        var attrRe = /([a-zA-Z_:][\w:-]*)(\s*=\s*)("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')?/g;
+        var am, attrOut = '', attrLast = 0;
+        while((am = attrRe.exec(attrs)) !== null){
+          attrOut += escapeHtml(attrs.slice(attrLast, am.index));
+          attrOut += '<span class="tok-attr">' + escapeHtml(am[1]) + '</span>';
+          if(am[2]) attrOut += escapeHtml(am[2]);
+          if(am[3]) attrOut += '<span class="tok-string">' + escapeHtml(am[3]) + '</span>';
+          attrLast = am.index + am[0].length;
+        }
+        attrOut += escapeHtml(attrs.slice(attrLast));
+        out += attrOut;
+        out += '<span class="tok-tag">' + escapeHtml(tagClose) + '</span>';
+      }
+      lastIndex = m.index + m[0].length;
+    }
+    out += escapeHtml(code.slice(lastIndex));
+    return out;
+  }
+  function highlightCSS(code){
+    var out = '';
+    var i = 0;
+    var n = code.length;
+    var depth = 0;
+    while(i < n){
+      var ch = code[i];
+      if(ch==='/' && code[i+1]==='*'){
+        var end = code.indexOf('*/', i+2);
+        end = end===-1 ? n : end+2;
+        out += '<span class="tok-comment">' + escapeHtml(code.slice(i,end)) + '</span>';
+        i = end; continue;
+      }
+      if(ch==='"' || ch==="'"){
+        var q = ch, j = i+1;
+        while(j<n && code[j]!==q){ if(code[j]==='\\') j++; j++; }
+        j = Math.min(j+1,n);
+        out += '<span class="tok-string">' + escapeHtml(code.slice(i,j)) + '</span>';
+        i = j; continue;
+      }
+      if(ch==='{'){ depth++; out += escapeHtml(ch); i++; continue; }
+      if(ch==='}'){ depth = Math.max(0,depth-1); out += escapeHtml(ch); i++; continue; }
+      if(depth===0){
+        var j2 = i;
+        while(j2<n && code[j2]!=='{' && code[j2]!=='/' && code[j2]!=='"' && code[j2]!=="'"){ j2++; }
+        out += '<span class="tok-selector">' + escapeHtml(code.slice(i,j2)) + '</span>';
+        i = j2; continue;
+      }
+      var j3 = i;
+      while(j3<n && code[j3]!==';' && code[j3]!=='}' && code[j3]!=='/' && code[j3]!=='"' && code[j3]!=="'"){ j3++; }
+      var decl = code.slice(i,j3);
+      var colonIdx = decl.indexOf(':');
+      if(colonIdx>-1){
+        out += '<span class="tok-prop">' + escapeHtml(decl.slice(0,colonIdx)) + '</span>' + ':' + '<span class="tok-value">' + escapeHtml(decl.slice(colonIdx+1)) + '</span>';
+      } else {
+        out += escapeHtml(decl);
+      }
+      i = j3;
+      if(i<n && code[i]===';'){ out += ';'; i++; }
+    }
+    return out;
+  }
+  function refreshHighlight(){
+    document.querySelector('#highlightHtml code').innerHTML = highlightHTML(editorHtml.value);
+    document.querySelector('#highlightCss code').innerHTML = highlightCSS(editorCss.value);
   }
 
   // ---------- DOM refs ----------
@@ -1031,6 +1162,7 @@
   var tabHtml = document.getElementById('tabHtml');
   var tabCss = document.getElementById('tabCss');
   var previewFrame = document.getElementById('previewFrame');
+  var btnPrev = document.getElementById('btnPrev');
   var btnPreview = document.getElementById('btnPreview');
   var btnCheck = document.getElementById('btnCheck');
   var btnNext = document.getElementById('btnNext');
@@ -1041,7 +1173,9 @@
   var finishBanner = document.getElementById('finishBanner');
   var quickPanel = document.getElementById('quickPanel');
   var termsBox = document.getElementById('termsBox');
+  var acBox = document.getElementById('autocompleteBox');
   var btnReset = document.getElementById('btnReset');
+  var btnCheckpoint = document.getElementById('btnCheckpoint');
   var resetModal = document.getElementById('resetModal');
   var resetCancel = document.getElementById('resetCancel');
   var resetConfirm = document.getElementById('resetConfirm');
@@ -1051,6 +1185,9 @@
   var code = loadCode();
   editorHtml.value = code.html;
   editorCss.value = code.css;
+  refreshHighlight();
+  editorHtml.addEventListener('scroll', function(){ highlightHtmlEl.scrollTop = editorHtml.scrollTop; highlightHtmlEl.scrollLeft = editorHtml.scrollLeft; });
+  editorCss.addEventListener('scroll', function(){ highlightCssEl.scrollTop = editorCss.scrollTop; highlightCssEl.scrollLeft = editorCss.scrollLeft; });
 
   function renderRail(){
     rail.innerHTML = "";
@@ -1087,6 +1224,15 @@
       b.textContent = q.label;
       b.addEventListener('click', function(){
         showTab(q.target);
+        if(q.target==='html'){
+          if(q.insertInto){
+            var idx = findInsertionPointFor(editorHtml.value, q.insertInto);
+            if(idx > -1){ editorHtml.selectionStart = editorHtml.selectionEnd = idx; }
+            else { ensureCursorInBody(editorHtml); }
+          } else {
+            ensureCursorInBody(editorHtml);
+          }
+        }
         insertAtCursor(q.text);
       });
       quickPanel.appendChild(b);
@@ -1130,6 +1276,7 @@
     renderTerms();
     resultPanel.style.display = 'none';
     btnNext.style.display = state.completed[state.current] && state.current<TOTAL-1 ? 'inline-block' : 'none';
+    btnPrev.style.display = state.current>0 ? 'inline-block' : 'none';
     var doneCount = state.completed.filter(Boolean).length;
     progressText.textContent = doneCount + ' / ' + TOTAL;
     finishBanner.style.display = state.completed.every(Boolean) ? 'block' : 'none';
@@ -1144,10 +1291,17 @@
   }
 
   // ---------- tabs ----------
+  var wrapHtml = document.getElementById('wrapHtml');
+  var wrapCss = document.getElementById('wrapCss');
+  var highlightHtmlEl = document.getElementById('highlightHtml');
+  var highlightCssEl = document.getElementById('highlightCss');
+  var editorBoxEl = document.querySelector('.editor-box');
+  var currentTab = 'html';
   function showTab(which){
     var isHtml = which==='html';
-    editorHtml.style.display = isHtml ? 'block' : 'none';
-    editorCss.style.display = isHtml ? 'none' : 'block';
+    currentTab = which;
+    wrapHtml.style.display = isHtml ? 'block' : 'none';
+    wrapCss.style.display = isHtml ? 'none' : 'block';
     tabHtml.setAttribute('data-active', isHtml ? 'true' : 'false');
     tabCss.setAttribute('data-active', isHtml ? 'false' : 'true');
   }
@@ -1156,8 +1310,46 @@
 
   // ---------- mobile symbol toolbar ----------
   function activeEditor(){
-    return editorHtml.style.display !== 'none' ? editorHtml : editorCss;
+    return currentTab==='html' ? editorHtml : editorCss;
   }
+  function findInsertionPointFor(html, matcher){
+    var openRe;
+    if(matcher.indexOf('tag:') === 0){
+      var tagName = matcher.slice(4);
+      openRe = new RegExp('<' + tagName + '\\b[^>]*>', 'i');
+    } else {
+      var esc = matcher.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+      openRe = new RegExp('<div\\b[^>]*class\\s*=\\s*["\']' + esc + '["\'][^>]*>', 'i');
+    }
+    var m = openRe.exec(html);
+    if(!m) return -1;
+    var tagNameForClose = matcher.indexOf('tag:')===0 ? matcher.slice(4) : 'div';
+    var searchStart = m.index + m[0].length;
+    var depth = 1;
+    var tagRe = new RegExp('<' + tagNameForClose + '\\b[^>]*>|<\/' + tagNameForClose + '\\s*>', 'gi');
+    tagRe.lastIndex = searchStart;
+    var tm;
+    while((tm = tagRe.exec(html)) !== null){
+      if(tm[0].charAt(1) === '/'){
+        depth--;
+        if(depth===0){ return tm.index; }
+      } else {
+        depth++;
+      }
+    }
+    return -1;
+  }
+  function ensureCursorInBody(ta){
+    var bodyCloseIdx = ta.value.indexOf('</body>');
+    if(bodyCloseIdx === -1) return;
+    var bodyOpenIdx = ta.value.indexOf('<body>');
+    var bodyOpenEnd = bodyOpenIdx > -1 ? bodyOpenIdx + '<body>'.length : 0;
+    var pos = ta.selectionStart;
+    if(pos < bodyOpenEnd || pos > bodyCloseIdx){
+      ta.selectionStart = ta.selectionEnd = bodyCloseIdx;
+    }
+  }
+
   function insertAtCursor(text){
     var ta = activeEditor();
     var start = ta.selectionStart, end = ta.selectionEnd;
@@ -1181,23 +1373,144 @@
   tabBtn.addEventListener('mousedown', function(e){ e.preventDefault(); insertAtCursor('    '); });
   symbar.appendChild(tabBtn);
 
+  // ---------- autocomplete ----------
+  var HTML_WORDS = ['doctype','html','head','body','meta','charset','UTF-8','title','link','rel','stylesheet','href','style','class','div','header','container','footer','marquee','iframe','name','target','nav','lang','viewport','width','initial-scale','src','img','alt','container-left','container-right','left-top','left-bottom','right-top','right-bottom','menu','menu-title','menu-container','item','_top','_blank','myFrame','behavior','direction'];
+  var CSS_WORDS = ['display','flex','flex-direction','column','row','justify-content','align-items','center','space-between','space-around','width','height','margin','auto','padding','border','border-radius','border-bottom','border-top','border-left','border-right','background','background-color','background-image','color','font-family','font-size','font-weight','text-align','calc','box-sizing','border-box','overflow','hidden','solid','black','white','blue','red','lightblue','skyblue','lightcoral','darkred','hover','iframe','marquee','container','footer','header'];
+
+  var mirror = document.createElement('div');
+  mirror.style.position='absolute';
+  mirror.style.visibility='hidden';
+  mirror.style.whiteSpace='pre-wrap';
+  mirror.style.wordWrap='break-word';
+  mirror.style.top='-9999px';
+  mirror.style.left='0';
+  document.body.appendChild(mirror);
+
+  function getCaretCoords(ta, pos){
+    var cs = window.getComputedStyle(ta);
+    ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','boxSizing'].forEach(function(p){ mirror.style[p] = cs[p]; });
+    mirror.style.width = ta.clientWidth + 'px';
+    mirror.textContent = ta.value.substring(0,pos);
+    var span = document.createElement('span');
+    span.textContent = '.';
+    mirror.appendChild(span);
+    var result = { left: span.offsetLeft, top: span.offsetTop, height: span.offsetHeight || parseInt(cs.lineHeight) || 16 };
+    mirror.removeChild(span);
+    return result;
+  }
+
+  var acState = { words:[], start:0, end:0, active:0, ta:null };
+
+  function getCurrentWordInfo(ta){
+    var pos = ta.selectionStart;
+    var val = ta.value;
+    var start = pos;
+    while(start>0 && /[A-Za-z0-9_\-]/.test(val[start-1])) start--;
+    return { word: val.slice(start,pos), start: start, end: pos };
+  }
+
+  function hideAutocomplete(){
+    acBox.classList.remove('show');
+    acState = { words:[], start:0, end:0, active:0, ta:null };
+  }
+
+  function renderAutocomplete(){
+    acBox.innerHTML = "";
+    acState.words.forEach(function(w, i){
+      var item = document.createElement('div');
+      item.className = 'ac-item' + (i===acState.active ? ' active' : '');
+      item.textContent = w;
+      item.addEventListener('mousedown', function(e){
+        e.preventDefault();
+        acState.active = i;
+        acceptActiveSuggestion(acState.ta);
+      });
+      acBox.appendChild(item);
+    });
+    acBox.classList.add('show');
+  }
+
+  function moveActive(delta){
+    if(acState.words.length===0) return;
+    acState.active = (acState.active + delta + acState.words.length) % acState.words.length;
+    renderAutocomplete();
+  }
+
+  function acceptActiveSuggestion(ta){
+    if(!acState.words.length) return;
+    var suggestion = acState.words[acState.active];
+    var val = ta.value;
+    ta.value = val.slice(0, acState.start) + suggestion + val.slice(acState.end);
+    var newPos = acState.start + suggestion.length;
+    ta.selectionStart = ta.selectionEnd = newPos;
+    ta.focus();
+    hideAutocomplete();
+    saveCode();
+  }
+
+  function offsetRelativeTo(el, ancestor){
+    var top=0, left=0;
+    while(el && el!==ancestor){
+      top += el.offsetTop;
+      left += el.offsetLeft;
+      el = el.offsetParent;
+    }
+    return { top: top, left: left };
+  }
+  function positionAutocomplete(ta, pos){
+    var coords = getCaretCoords(ta, pos);
+    var base = offsetRelativeTo(ta, editorBoxEl);
+    acBox.style.left = (base.left + coords.left - ta.scrollLeft) + 'px';
+    acBox.style.top = (base.top + coords.top - ta.scrollTop + coords.height) + 'px';
+  }
+
+  function updateAutocomplete(ta, words){
+    var info = getCurrentWordInfo(ta);
+    if(info.word.length < 1){ hideAutocomplete(); return; }
+    var lower = info.word.toLowerCase();
+    var matches = words.filter(function(w){
+      return w.toLowerCase().indexOf(lower)===0 && w.toLowerCase()!==lower;
+    }).slice(0,6);
+    if(matches.length===0){ hideAutocomplete(); return; }
+    acState = { words: matches, start: info.start, end: info.end, active: 0, ta: ta };
+    renderAutocomplete();
+    positionAutocomplete(ta, info.start);
+  }
+
   [editorHtml, editorCss].forEach(function(ta){
     ta.addEventListener('keydown', function(e){
+      if(acBox.classList.contains('show')){
+        if(e.key==='Tab' || e.key==='Enter'){
+          e.preventDefault();
+          acceptActiveSuggestion(ta);
+          return;
+        }
+        if(e.key==='Escape'){ e.preventDefault(); hideAutocomplete(); return; }
+        if(e.key==='ArrowDown'){ e.preventDefault(); moveActive(1); return; }
+        if(e.key==='ArrowUp'){ e.preventDefault(); moveActive(-1); return; }
+      }
       if(e.key === 'Tab'){
         e.preventDefault();
         var start = ta.selectionStart, end = ta.selectionEnd;
         ta.value = ta.value.slice(0,start) + '    ' + ta.value.slice(end);
         ta.selectionStart = ta.selectionEnd = start+4;
+        saveCode();
       }
     });
-    ta.addEventListener('input', function(){ saveCode(); });
+    ta.addEventListener('input', function(){
+      saveCode();
+      updateAutocomplete(ta, ta===editorHtml ? HTML_WORDS : CSS_WORDS);
+    });
+    ta.addEventListener('blur', function(){ setTimeout(hideAutocomplete, 150); });
+    ta.addEventListener('click', function(){ hideAutocomplete(); });
   });
 
   // ---------- preview / validate ----------
   function buildCombinedDoc(){
     var html = editorHtml.value;
     var css = editorCss.value;
-    var styleTag = '<style>' + css + '</style>';
+    var resetTag = '<style>html,body{margin:0;padding:0;}</style>';
+    var styleTag = resetTag + '<style>' + css + '</style>';
     if(html.indexOf('</head>') > -1){
       return html.replace('</head>', styleTag + '</head>');
     }
@@ -1254,22 +1567,46 @@
     if(allPass){
       state.completed[state.current] = true;
       if(state.current+1 > state.maxUnlocked) state.maxUnlocked = Math.min(state.current+1, TOTAL-1);
+      state.snapshots[state.current] = { html: editorHtml.value, css: editorCss.value };
       saveState();
       var doneCount = state.completed.filter(Boolean).length;
       progressText.textContent = doneCount + ' / ' + TOTAL;
       finishBanner.style.display = state.completed.every(Boolean) ? 'block' : 'none';
       btnNext.style.display = state.current<TOTAL-1 ? 'inline-block' : 'none';
+      updateCheckpointButton();
       renderRail();
     }
   }
 
   btnPreview.addEventListener('click', function(){ refreshPreview(); });
+  btnPrev.addEventListener('click', function(){
+    if(state.current > 0){ goToStep(state.current-1); }
+  });
   btnCheck.addEventListener('click', runCheck);
   btnNext.addEventListener('click', function(){
     if(state.current < TOTAL-1){ goToStep(state.current+1); }
   });
 
   // ---------- reset ----------
+  function getLatestSnapshotIndex(){
+    var keys = Object.keys(state.snapshots || {}).map(Number);
+    if(keys.length===0) return -1;
+    return Math.max.apply(null, keys);
+  }
+  function updateCheckpointButton(){
+    var idx = getLatestSnapshotIndex();
+    btnCheckpoint.disabled = (idx === -1);
+    btnCheckpoint.textContent = idx === -1 ? '尚無過關存檔' : '復原到第 ' + (idx+1) + ' 關通關時的程式碼';
+  }
+  btnCheckpoint.addEventListener('click', function(){
+    var idx = getLatestSnapshotIndex();
+    if(idx === -1) return;
+    var snap = state.snapshots[idx];
+    editorHtml.value = snap.html;
+    editorCss.value = snap.css;
+    saveCode();
+    refreshPreview();
+  });
   btnReset.addEventListener('click', function(){ resetModal.classList.add('show'); });
   resetCancel.addEventListener('click', function(){ resetModal.classList.remove('show'); });
   resetConfirm.addEventListener('click', function(){
@@ -1280,14 +1617,16 @@
     }catch(e){}
     editorHtml.value = STARTER_HTML;
     editorCss.value = STARTER_CSS;
-    state = { current:0, maxUnlocked:0, completed:new Array(TOTAL).fill(false) };
+    state = { current:0, maxUnlocked:0, completed:new Array(TOTAL).fill(false), snapshots:{} };
     saveState();
     resetModal.classList.remove('show');
+    updateCheckpointButton();
     renderStep();
     refreshPreview();
   });
 
   // ---------- go ----------
+  updateCheckpointButton();
   renderStep();
   refreshPreview();
 })();
